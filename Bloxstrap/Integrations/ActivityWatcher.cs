@@ -75,7 +75,11 @@ namespace Bloxstrap.Integrations
 
             if (String.IsNullOrEmpty(LogLocation))
             {
+#if CORESTRAP_MACOS
+                string logDirectory = Paths.RobloxLogs;
+#else
                 string logDirectory = Path.Combine(Paths.LocalAppData, "Roblox\\logs");
+#endif
 
                 if (!Directory.Exists(logDirectory))
                     return;

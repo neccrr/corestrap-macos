@@ -1,0 +1,76 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Corestrap engine for macOS.
+
+    Platform-neutral sources are LINKED from the upstream Bloxstrap/ folder (never copied), so
+    upstream fixes arrive with a normal merge. Windows-only upstream files are left out and
+    replaced by the macOS implementations under Platform/ and Roblox/.
+  -->
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>Corestrap.Core</AssemblyName>
+    <RootNamespace>Bloxstrap</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsAotCompatible>false</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- same build metadata as upstream (App.BuildMetadata) -->
+    <AssemblyAttribute Include="Bloxstrap.Models.Attributes.BuildMetadataAttribute">
+      <_Parameter1>$([System.DateTime]::UtcNow.ToString("s"))Z</_Parameter1>
+      <_Parameter2>$(USER)</_Parameter2>
+      <_Parameter3>$(CommitHash)</_Parameter3>
+      <_Parameter4>$(CommitRef)</_Parameter4>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Corestrap.Cli" />
+    <InternalsVisibleTo Include="Corestrap.Core.Tests" />
+  </ItemGroup>
+
+  <!-- ===== linked upstream sources (platform neutral) ===== -->
+  <ItemGroup>
+    <Compile Include="$(UpstreamDir)GlobalUsings.cs" Link="Upstream\GlobalUsings.cs" />
+    <Compile Include="$(UpstreamDir)GlobalCache.cs" Link="Upstream\GlobalCache.cs" />
+    <Compile Include="$(UpstreamDir)JsonManager.cs" Link="Upstream\JsonManager.cs" />
+    <Compile Include="$(UpstreamDir)Logger.cs" Link="Upstream\Logger.cs" />
+    <Compile Include="$(UpstreamDir)FastFlagManager.cs" Link="Upstream\FastFlagManager.cs" />
+    <Compile Include="$(UpstreamDir)LaunchSettings.cs" Link="Upstream\LaunchSettings.cs" />
+    <Compile Include="$(UpstreamDir)HttpClientLoggingHandler.cs" Link="Upstream\HttpClientLoggingHandler.cs" />
+
+    <Compile Include="$(UpstreamDir)AppData\IAppData.cs" Link="Upstream\AppData\IAppData.cs" />
+
+    <Compile Include="$(UpstreamDir)Enums\**\*.cs" Link="Upstream\Enums\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="$(UpstreamDir)Exceptions\**\*.cs" Link="Upstream\Exceptions\%(RecursiveDir)%(Filename)%(Extension)" />
+
+    <Compile Include="$(UpstreamDir)Extensions\DateTimeEx.cs;$(UpstreamDir)Extensions\EmojiTypeEx.cs;$(UpstreamDir)Extensions\HttpClientEx.cs;$(UpstreamDir)Extensions\ResourceManagerEx.cs;$(UpstreamDir)Extensions\ServerTypeEx.cs;$(UpstreamDir)Extensions\TEnumEx.cs"
+             Link="Upstream\Extensions\%(Filename)%(Extension)" />
+
+    <Compile Include="$(UpstreamDir)Models\**\*.cs"
+             Exclude="$(UpstreamDir)Models\BootstrapperIconEntry.cs;$(UpstreamDir)Models\NewsItem.cs;$(UpstreamDir)Models\Entities\ModPresetFileData.cs;$(UpstreamDir)Models\SettingTasks\**\*.cs"
+             Link="Upstream\Models\%(RecursiveDir)%(Filename)%(Extension)" />
+
+    <Compile Include="$(UpstreamDir)RobloxInterfaces\**\*.cs" Link="Upstream\RobloxInterfaces\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="$(UpstreamDir)Integrations\**\*.cs" Link="Upstream\Integrations\%(RecursiveDir)%(Filename)%(Extension)" />
+
+    <Compile Include="$(UpstreamDir)Utility\FixedCapacityList.cs;$(UpstreamDir)Utility\Http.cs;$(UpstreamDir)Utility\MD5Hash.cs;$(UpstreamDir)Utility\Filesystem.cs;$(UpstreamDir)Utility\PathValidator.cs;$(UpstreamDir)Utility\Thumbnails.cs"
+             Link="Upstream\Utility\%(Filename)%(Extension)" />
+
+    <Compile Include="$(UpstreamDir)Resources\Strings.Designer.cs" Link="Upstream\Resources\Strings.Designer.cs" />
+  </ItemGroup>
+
+  <!-- localized strings: keep the same manifest names as upstream so Strings.ResourceManager finds them -->
+  <ItemGroup>
+    <EmbeddedResource Include="$(UpstreamDir)Resources\Strings.resx" Link="Upstream\Resources\Strings.resx" LogicalName="Bloxstrap.Resources.Strings.resources" />
+    <EmbeddedResource Include="$(UpstreamDir)Resources\Strings.*.resx" Link="Upstream\Resources\%(Filename)%(Extension)" WithCulture="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="DiscordRichPresence" Version="1.2.1.24" />
+  </ItemGroup>
+
+</Project>
