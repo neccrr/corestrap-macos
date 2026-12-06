@@ -47,7 +47,7 @@ namespace Bloxstrap.Roblox
 
         public void Cancel() => _cancel.Cancel();
 
-        private static void SetStatus(string message) => Frontend.UI.SetStatus(message);
+        private void SetStatus(string message) => Frontend.UI.SetStatus(message.Replace("{product}", AppData.ProductName));
 
         private static void SetProgress(double? percent) => Frontend.UI.SetProgress(percent);
 

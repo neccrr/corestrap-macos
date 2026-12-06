@@ -58,7 +58,20 @@ jobs:
         test -f "$player/Contents/MacOS/ClientSettings/ClientAppSettings.json"
         cat "$player/Contents/MacOS/ClientSettings/ClientAppSettings.json"
         ! xattr -r "$player" | grep -q com.apple.quarantine
-        codesign --verify "$player/Contents/MacOS/RobloxPlayer"
+        # Roblox keeps its own signature (Team ID); only the resource seal changes because of ClientSettings
+        codesign -d --verbose=2 "$player" 2>&1 | grep -E "Authority|TeamIdentifier"
+
+    # macOS must still launch the bundle with FastFlags inside it, and Roblox must write its log where ActivityWatcher looks
+    - name: Smoke test (launch Roblox)
+      run: |
+        cli=macos/out/Corestrap.app/Contents/MacOS/corestrap
+        "$cli" play
+        sleep 5
+        pgrep -lx RobloxPlayer
+        ls -la "$HOME/Library/Logs/Roblox/" | tail -5
+        ls "$HOME/Library/Logs/Roblox/" | grep -i player
+        pkill -x RobloxPlayer || true
+        pkill -f "corestrap-arm64 watcher" || true
 
     - name: Smoke test (Intel Roblox fallback)
       run: |
