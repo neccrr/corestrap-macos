@@ -390,7 +390,10 @@ namespace Bloxstrap.Roblox
 
             logWatcher.Created += (_, e) =>
             {
-                if (logFile is null && e.Name?.Contains("Player", StringComparison.OrdinalIgnoreCase) != false)
+                // Roblox for macOS also writes a *_Player_*_CrashHandler_last.log next to the game log
+                if (logFile is null
+                    && e.Name?.Contains("Player", StringComparison.OrdinalIgnoreCase) != false
+                    && e.Name?.Contains("CrashHandler", StringComparison.OrdinalIgnoreCase) != true)
                 {
                     logFile = e.FullPath;
                     logCreated.Set();
