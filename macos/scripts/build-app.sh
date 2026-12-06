@@ -13,6 +13,9 @@ out="$here/out"
 app="$out/Corestrap.app"
 version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' "$here/Directory.Build.props" | head -n 1)
 
+# run from macos/ so dotnet picks up macos/global.json (.NET 10), not the repo root's (.NET 6, Windows)
+cd "$here"
+
 echo "==> Building Corestrap $version ($config)"
 rm -rf "$app" "$out/publish"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
