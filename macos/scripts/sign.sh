@@ -11,6 +11,8 @@ for bin in "$app/Contents/MacOS/corestrap-arm64" "$app/Contents/MacOS/corestrap-
     codesign --force --options runtime --timestamp=none --sign "$identity" \
         --entitlements "$(dirname "$0")/../bundle/engine.entitlements" "$bin"
 done
+# the `corestrap` shell wrapper lives in Contents/MacOS too, so it needs a signature (stored in an xattr)
+codesign --force --timestamp=none --sign "$identity" "$app/Contents/MacOS/corestrap"
 codesign --force --options runtime --timestamp=none --sign "$identity" "$app"
 
 codesign --verify --deep --strict --verbose=2 "$app"
