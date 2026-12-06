@@ -24,9 +24,12 @@ namespace Bloxstrap.Utility
         // raw open(2) instead of FileStream: .NET emulates FileShare with flock on Unix, which would
         // clash with our own flock. O_CLOEXEC keeps child processes (the watcher, integrations)
         // from inheriting and holding the lock.
+        // O_CREAT is deliberately not used: open(2) is variadic, and on Apple Silicon variadic
+        // arguments go on the stack, so a P/Invoke'd mode would be garbage. The file is created
+        // beforehand with File.Open instead.
         private static readonly int OpenFlags = OperatingSystem.IsMacOS()
-            ? 0x0002 | 0x0200 | 0x01000000   // O_RDWR | O_CREAT | O_CLOEXEC (Darwin)
-            : 0x0002 | 0x0040 | 0x00080000;  // O_RDWR | O_CREAT | O_CLOEXEC (Linux, for tests)
+            ? 0x0002 | 0x01000000   // O_RDWR | O_CLOEXEC (Darwin)
+            : 0x0002 | 0x00080000;  // O_RDWR | O_CLOEXEC (Linux, for tests)
 
         private int _fd = -1;
 
@@ -53,7 +56,10 @@ namespace Bloxstrap.Utility
             if (IsAcquired)
                 return true;
 
-            int fd = sys_open(FilePath, OpenFlags, 0x1A4 /* 0644 */);
+            if (!File.Exists(FilePath))
+                using (File.Open(FilePath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete)) { }
+
+            int fd = sys_open(FilePath, OpenFlags, 0);
 
             if (fd < 0)
                 throw new IOException($"Could not open lock file {FilePath} (errno {Marshal.GetLastPInvokeError()})");
