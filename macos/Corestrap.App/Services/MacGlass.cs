@@ -54,6 +54,14 @@ public static class MacGlass
                 return;
             }
 
+            // full-size content view under a transparent, title-less title bar, so the materials reach the
+            // window's top edge and the traffic lights sit on the glass (Avalonia's extended client area may
+            // leave the title bar's own background in place)
+            ulong styleMask = (ulong)ObjC.Send(nsWindow, "styleMask");
+            ObjC.SendLong(nsWindow, "setStyleMask:", (long)(styleMask | NSWindowStyleMaskFullSizeContentView));
+            ObjC.SendBool(nsWindow, "setTitlebarAppearsTransparent:", true);
+            ObjC.SendLong(nsWindow, "setTitleVisibility:", 1); // NSWindowTitleHidden
+
             IntPtr contentView = ObjC.Send(nsWindow, "contentView");
             if (contentView == IntPtr.Zero)
                 return;
@@ -101,7 +109,7 @@ public static class MacGlass
             SetAppearance(nsWindow, window.ActualThemeVariant, App.Settings.Prop.Theme);
             window.ActualThemeVariantChanged += (_, _) => SetAppearance(nsWindow, window.ActualThemeVariant, App.Settings.Prop.Theme);
 
-            App.Logger.WriteLine(LOG_IDENT, $"{window.GetType().Name}: {(liquid ? "Liquid Glass" : "vibrancy")} backdrop ({backdrop}), content {size.Width}x{size.Height}, client {window.ClientSize.Width}x{window.ClientSize.Height}");
+            App.Logger.WriteLine(LOG_IDENT, $"{window.GetType().Name}: {(liquid ? "Liquid Glass" : "vibrancy")} backdrop ({backdrop}), content {size.Width}x{size.Height}, frame {ObjC.SendRectResult(nsWindow, "frame").Width}x{ObjC.SendRectResult(nsWindow, "frame").Height}, client {window.ClientSize.Width}x{window.ClientSize.Height}");
         }
         catch (Exception ex)
         {
@@ -148,6 +156,7 @@ public static class MacGlass
         ObjC.SendPtr(nsWindow, "setAppearance:", appearance);
     }
 
+    private const ulong NSWindowStyleMaskFullSizeContentView = 1 << 15;
     private const long NSViewMaxXMargin = 4;
     private const long NSViewWidthSizable = 2;
     private const long NSViewHeightSizable = 16;
@@ -195,6 +204,9 @@ public static class MacGlass
         private static extern void MsgSendLong(IntPtr receiver, IntPtr selector, long arg);
 
         [DllImport(Lib, EntryPoint = "objc_msgSend")]
+        private static extern void MsgSendBool(IntPtr receiver, IntPtr selector, [MarshalAs(UnmanagedType.U1)] bool arg);
+
+        [DllImport(Lib, EntryPoint = "objc_msgSend")]
         private static extern void MsgSendDouble(IntPtr receiver, IntPtr selector, double arg);
 
         [DllImport(Lib, EntryPoint = "objc_msgSend")]
@@ -213,6 +225,7 @@ public static class MacGlass
         public static IntPtr Send(IntPtr r, string sel) => MsgSend(r, Selector(sel));
         public static IntPtr SendPtr(IntPtr r, string sel, IntPtr a) => MsgSendPtr(r, Selector(sel), a);
         public static void SendLong(IntPtr r, string sel, long a) => MsgSendLong(r, Selector(sel), a);
+        public static void SendBool(IntPtr r, string sel, bool a) => MsgSendBool(r, Selector(sel), a);
         public static void SendDouble(IntPtr r, string sel, double a) => MsgSendDouble(r, Selector(sel), a);
         public static IntPtr SendRect(IntPtr r, string sel, CGRect a) => MsgSendRect(r, Selector(sel), a);
 
