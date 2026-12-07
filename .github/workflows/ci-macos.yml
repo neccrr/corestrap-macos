@@ -80,8 +80,10 @@ jobs:
         pgrep -lx RobloxPlayer
         ls -la "$HOME/Library/Logs/Roblox/" | tail -5
         ls "$HOME/Library/Logs/Roblox/" | grep -i player
-        pkill -x RobloxPlayer || true
         pkill -f "Corestrap-arm64 watcher" || true
+        # Roblox does not always quit on SIGTERM; the next steps need it gone
+        pkill -9 -x RobloxPlayer || true
+        while pgrep -x RobloxPlayer; do sleep 1; done
 
     # opened from Finder/Dock: the launch menu must appear instead of Roblox starting
     - name: Smoke test (open app shows launch menu)
@@ -91,7 +93,7 @@ jobs:
         sleep 8
         pgrep -fl "Corestrap-arm64"
         grep -h "Showing launch menu" "$log"/*.log
-        ! pgrep -x RobloxPlayer
+        if pgrep -x RobloxPlayer; then echo "Roblox started without the menu"; exit 1; fi
         screencapture -x "$RUNNER_TEMP/launch-menu.png" || true
         pkill -f "Corestrap-arm64" || true
 
@@ -101,11 +103,11 @@ jobs:
         log="$HOME/Library/Logs/corestrap"
         open "roblox-player:1+launchmode:app"
         for i in $(seq 1 60); do pgrep -x RobloxPlayer && break; sleep 1; done
-        pgrep -lx RobloxPlayer
-        grep -h "Received link (roblox-player:1" "$log"/*.log
         screencapture -x "$RUNNER_TEMP/after-link.png" || true
-        pkill -x RobloxPlayer || true
+        grep -h "Received link (roblox-player:1" "$log"/*.log
+        pgrep -lx RobloxPlayer
         pkill -f "Corestrap-arm64" || true
+        pkill -9 -x RobloxPlayer || true
 
     - name: Upload desktop screenshots
       if: always()
