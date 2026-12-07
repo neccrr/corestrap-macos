@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Corestrap for macOS: the app people open. Avalonia UI on top of Corestrap.Core.
+    - opened normally:     launch menu (Launch Roblox / Settings / About)
+    - opened by a link:    bootstrapper window, then Roblox (roblox-player:// via IActivatableLifetime)
+    - `Corestrap [dash dash]cli ...`: the command line (same commands as Corestrap.Cli)
+    - `Corestrap watcher`: headless activity watcher started after Roblox launches
+  -->
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Corestrap</AssemblyName>
+    <RootNamespace>CorestrapMac</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <RuntimeIdentifiers>osx-arm64;osx-x64</RuntimeIdentifiers>
+    <ApplicationIcon />
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Corestrap.App.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Corestrap.Core\Corestrap.Core.csproj" />
+  </ItemGroup>
+
+  <!-- artwork shared with the Windows app -->
+  <ItemGroup>
+    <AvaloniaResource Include="$(UpstreamDir)Resources\WordmarkDark.png" Link="Assets\WordmarkDark.png" />
+    <AvaloniaResource Include="$(UpstreamDir)Resources\WordmarkLight.png" Link="Assets\WordmarkLight.png" />
+    <AvaloniaResource Include="$(UpstreamDir)Resources\RobloxPlayer.png" Link="Assets\RobloxPlayer.png" />
+    <AvaloniaResource Include="$(UpstreamDir)Resources\RobloxStudio.png" Link="Assets\RobloxStudio.png" />
+    <AvaloniaResource Include="$(MSBuildThisFileDirectory)..\..\Images\Corestrap_96.png" Link="Assets\Corestrap.png" />
+  </ItemGroup>
+
+</Project>

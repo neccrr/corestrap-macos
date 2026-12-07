@@ -1,0 +1,10 @@
+#!/bin/sh
+# Command-line entry point inside Corestrap.app/Contents/MacOS, e.g.
+#   /Applications/Corestrap.app/Contents/MacOS/corestrap-cli status
+# (not named `corestrap`: the bundle's main executable is `Corestrap` and APFS is case-insensitive)
+# Runs the app build for this Mac in command-line mode: native arm64 on Apple Silicon, x86_64 on
+# Intel (or when the shell itself runs under Rosetta 2).
+dir=$(cd "$(dirname "$0")" && pwd)
+arch=$(uname -m)
+[ "$arch" = "arm64" ] || arch="x86_64"
+exec "$dir/Corestrap-$arch" --cli "$@"

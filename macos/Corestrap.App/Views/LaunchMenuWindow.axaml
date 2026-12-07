@@ -1,0 +1,47 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:CorestrapMac.ViewModels"
+        xmlns:res="using:Bloxstrap.Resources"
+        x:Class="CorestrapMac.Views.LaunchMenuWindow"
+        x:DataType="vm:LaunchMenuViewModel"
+        Title="Corestrap"
+        Width="440" SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen">
+    <!-- the whole window is glass (MacGlass, Backdrop.Window); the title bar is hidden and the traffic lights float top-left -->
+    <Grid RowDefinitions="Auto,Auto,Auto" Margin="22,44,22,18">
+        <Image Grid.Row="0" Name="Wordmark" MaxWidth="200" HorizontalAlignment="Center" Margin="0,0,0,26" />
+
+        <StackPanel Grid.Row="1" Spacing="10">
+            <Border Classes="option">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Image Grid.Column="0" Source="avares://Corestrap/Assets/RobloxPlayer.png" Width="40" Height="40" />
+                    <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                        <TextBlock Classes="title" FontSize="15" FontWeight="SemiBold" Text="{x:Static res:Strings.Common_RobloxPlayer}" />
+                        <TextBlock Classes="description" Text="{Binding RobloxStatus}" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Classes="accent large" Name="LaunchButton" Content="Launch" VerticalAlignment="Center"
+                            Command="{Binding LaunchRobloxCommand}" IsDefault="True" />
+                </Grid>
+            </Border>
+
+            <Border Classes="option" IsEnabled="False">
+                <Grid ColumnDefinitions="Auto,*">
+                    <Image Grid.Column="0" Source="avares://Corestrap/Assets/RobloxStudio.png" Width="40" Height="40" />
+                    <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                        <TextBlock Classes="title" FontSize="15" FontWeight="SemiBold" Text="{x:Static res:Strings.Common_RobloxStudio}" />
+                        <TextBlock Classes="description" Text="{Binding StudioUnavailable}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </StackPanel>
+
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" Margin="0,18,0,0">
+            <TextBlock Grid.Column="0" FontSize="11" Foreground="{DynamicResource MacTertiaryText}" VerticalAlignment="Center" Text="{Binding Version}" />
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                <Button Classes="plain" Content="{x:Static res:Strings.Menu_About_Title}" Command="{Binding OpenAboutCommand}" />
+                <Button Content="{x:Static res:Strings.Common_Settings}" Command="{Binding OpenSettingsCommand}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
