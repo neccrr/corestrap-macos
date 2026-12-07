@@ -6,7 +6,7 @@
         x:Class="CorestrapMac.Views.SettingsWindow"
         x:DataType="vm:SettingsViewModel"
         Title="Corestrap Settings"
-        Width="920" Height="640" MinWidth="760" MinHeight="480"
+        Width="900" Height="640" MinWidth="760" MinHeight="480"
         WindowStartupLocation="CenterScreen">
 
     <Window.DataTemplates>
@@ -14,53 +14,61 @@
         <DataTemplate DataType="vm:IntegrationsPageViewModel">
             <StackPanel>
                 <TextBlock Classes="header" Text="{x:Static res:Strings.Menu_Integrations_ActivityTracking}" />
-                <Border Classes="option">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <StackPanel>
-                            <TextBlock Classes="title" Text="{x:Static res:Strings.Menu_Integrations_EnableActivityTracking_Title}" />
-                            <TextBlock Classes="description" Text="{Binding Source={x:Static res:Strings.Menu_Integrations_EnableActivityTracking_Description}, Converter={StaticResource Plain}}" />
-                        </StackPanel>
-                        <ToggleSwitch Grid.Column="1" OnContent="" OffContent="" IsChecked="{Binding ActivityTrackingEnabled}" />
-                    </Grid>
-                </Border>
-                <Border Classes="option" IsEnabled="{Binding ActivityTrackingEnabled}">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <StackPanel>
-                            <TextBlock Classes="title" Text="{x:Static res:Strings.Menu_Integrations_QueryServerLocation_Title}" />
-                            <TextBlock Classes="description" Text="{Binding Source={x:Static res:Strings.Menu_Integrations_QueryServerLocation_Description}, Converter={StaticResource Plain}, ConverterParameter=ipinfo.io}" />
-                        </StackPanel>
-                        <ToggleSwitch Grid.Column="1" OnContent="" OffContent="" IsChecked="{Binding ShowServerDetailsEnabled}" />
-                    </Grid>
+                <Border Classes="group">
+                    <StackPanel>
+                        <Border Classes="option">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel>
+                                    <TextBlock Classes="title" Text="{x:Static res:Strings.Menu_Integrations_EnableActivityTracking_Title}" />
+                                    <TextBlock Classes="description" Text="{Binding Source={x:Static res:Strings.Menu_Integrations_EnableActivityTracking_Description}, Converter={StaticResource Plain}}" />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" OnContent="" OffContent="" IsChecked="{Binding ActivityTrackingEnabled}" />
+                            </Grid>
+                        </Border>
+                        <Border Classes="option" IsEnabled="{Binding ActivityTrackingEnabled}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel>
+                                    <TextBlock Classes="title" Text="{x:Static res:Strings.Menu_Integrations_QueryServerLocation_Title}" />
+                                    <TextBlock Classes="description" Text="{Binding Source={x:Static res:Strings.Menu_Integrations_QueryServerLocation_Description}, Converter={StaticResource Plain}, ConverterParameter=ipinfo.io}" />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" OnContent="" OffContent="" IsChecked="{Binding ShowServerDetailsEnabled}" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
                 </Border>
 
                 <TextBlock Classes="header" Text="{x:Static res:Strings.Common_DiscordRichPresence}" />
                 <TextBlock Classes="description" Margin="0,0,0,8" Text="{Binding Source={x:Static res:Strings.Menu_Integrations_RequiresActivityTracking}, Converter={StaticResource Plain}}" />
-                <Border Classes="option" IsEnabled="{Binding ActivityTrackingEnabled}">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <StackPanel>
-                            <TextBlock Classes="title" Text="{x:Static res:Strings.Menu_Integrations_ShowGameActivity_Title}" />
-                            <TextBlock Classes="description" Text="{Binding Source={x:Static res:Strings.Menu_Integrations_ShowGameActivity_Description}, Converter={StaticResource Plain}}" />
-                        </StackPanel>
-                        <ToggleSwitch Grid.Column="1" OnContent="" OffContent="" IsChecked="{Binding DiscordActivityEnabled}" />
-                    </Grid>
-                </Border>
-                <Border Classes="option" IsEnabled="{Binding DiscordActivityEnabled}">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <StackPanel>
-                            <TextBlock Classes="title" Text="{x:Static res:Strings.Menu_Integrations_AllowActivityJoining_Title}" />
-                            <TextBlock Classes="description" Text="{Binding Source={x:Static res:Strings.Menu_Integrations_AllowActivityJoining_Description}, Converter={StaticResource Plain}}" />
-                        </StackPanel>
-                        <ToggleSwitch Grid.Column="1" OnContent="" OffContent="" IsChecked="{Binding DiscordActivityJoinEnabled}" />
-                    </Grid>
-                </Border>
-                <Border Classes="option" IsEnabled="{Binding DiscordActivityEnabled}">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <StackPanel>
-                            <TextBlock Classes="title" Text="{x:Static res:Strings.Menu_Integrations_ShowAccountOnProfile_Title}" />
-                            <TextBlock Classes="description" Text="{Binding Source={x:Static res:Strings.Menu_Integrations_ShowAccountOnProfile_Description}, Converter={StaticResource Plain}}" />
-                        </StackPanel>
-                        <ToggleSwitch Grid.Column="1" OnContent="" OffContent="" IsChecked="{Binding DiscordAccountOnProfile}" />
-                    </Grid>
+                <Border Classes="group">
+                    <StackPanel>
+                        <Border Classes="option" IsEnabled="{Binding ActivityTrackingEnabled}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel>
+                                    <TextBlock Classes="title" Text="{x:Static res:Strings.Menu_Integrations_ShowGameActivity_Title}" />
+                                    <TextBlock Classes="description" Text="{Binding Source={x:Static res:Strings.Menu_Integrations_ShowGameActivity_Description}, Converter={StaticResource Plain}}" />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" OnContent="" OffContent="" IsChecked="{Binding DiscordActivityEnabled}" />
+                            </Grid>
+                        </Border>
+                        <Border Classes="option" IsEnabled="{Binding DiscordActivityEnabled}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel>
+                                    <TextBlock Classes="title" Text="{x:Static res:Strings.Menu_Integrations_AllowActivityJoining_Title}" />
+                                    <TextBlock Classes="description" Text="{Binding Source={x:Static res:Strings.Menu_Integrations_AllowActivityJoining_Description}, Converter={StaticResource Plain}}" />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" OnContent="" OffContent="" IsChecked="{Binding DiscordActivityJoinEnabled}" />
+                            </Grid>
+                        </Border>
+                        <Border Classes="option" IsEnabled="{Binding DiscordActivityEnabled}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel>
+                                    <TextBlock Classes="title" Text="{x:Static res:Strings.Menu_Integrations_ShowAccountOnProfile_Title}" />
+                                    <TextBlock Classes="description" Text="{Binding Source={x:Static res:Strings.Menu_Integrations_ShowAccountOnProfile_Description}, Converter={StaticResource Plain}}" />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" OnContent="" OffContent="" IsChecked="{Binding DiscordAccountOnProfile}" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
                 </Border>
 
                 <TextBlock Classes="header" Text="{x:Static res:Strings.Menu_Integrations_Custom_Title}" />
@@ -101,23 +109,27 @@
         <!-- ============================== Behaviour -->
         <DataTemplate DataType="vm:BehaviourPageViewModel">
             <StackPanel Margin="0,16,0,0">
-                <Border Classes="option">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <StackPanel>
-                            <TextBlock Classes="title" Text="{x:Static res:Strings.Menu_Behaviour_ConfirmLaunches_Title}" />
-                            <TextBlock Classes="description" Text="{Binding Source={x:Static res:Strings.Menu_Behaviour_ConfirmLaunches_Description}, Converter={StaticResource Plain}}" />
-                        </StackPanel>
-                        <ToggleSwitch Grid.Column="1" OnContent="" OffContent="" IsChecked="{Binding ConfirmLaunches}" />
-                    </Grid>
-                </Border>
-                <Border Classes="option" IsEnabled="{Binding !IsRobloxInstallationMissing}">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <StackPanel>
-                            <TextBlock Classes="title" Text="{x:Static res:Strings.Menu_Behaviour_ForceRobloxReinstall_Title}" />
-                            <TextBlock Classes="description" Text="{Binding Source={x:Static res:Strings.Menu_Behaviour_ForceRobloxReinstall_Description}, Converter={StaticResource Plain}}" />
-                        </StackPanel>
-                        <ToggleSwitch Grid.Column="1" OnContent="" OffContent="" IsChecked="{Binding ForceRobloxReinstallation}" />
-                    </Grid>
+                <Border Classes="group">
+                    <StackPanel>
+                        <Border Classes="option">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel>
+                                    <TextBlock Classes="title" Text="{x:Static res:Strings.Menu_Behaviour_ConfirmLaunches_Title}" />
+                                    <TextBlock Classes="description" Text="{Binding Source={x:Static res:Strings.Menu_Behaviour_ConfirmLaunches_Description}, Converter={StaticResource Plain}}" />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" OnContent="" OffContent="" IsChecked="{Binding ConfirmLaunches}" />
+                            </Grid>
+                        </Border>
+                        <Border Classes="option" IsEnabled="{Binding !IsRobloxInstallationMissing}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel>
+                                    <TextBlock Classes="title" Text="{x:Static res:Strings.Menu_Behaviour_ForceRobloxReinstall_Title}" />
+                                    <TextBlock Classes="description" Text="{Binding Source={x:Static res:Strings.Menu_Behaviour_ForceRobloxReinstall_Description}, Converter={StaticResource Plain}}" />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" OnContent="" OffContent="" IsChecked="{Binding ForceRobloxReinstallation}" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
                 </Border>
             </StackPanel>
         </DataTemplate>
@@ -125,8 +137,12 @@
         <!-- ============================== Mods -->
         <DataTemplate DataType="vm:ModsPageViewModel">
             <StackPanel Margin="0,16,0,0" Spacing="12">
-                <Border Classes="option">
-                    <TextBlock Classes="notice" Text="{Binding Notice}" />
+                <Border Classes="group">
+                    <StackPanel>
+                        <Border Classes="option">
+                            <TextBlock Classes="notice" Text="{Binding Notice}" />
+                        </Border>
+                    </StackPanel>
                 </Border>
                 <Button Content="Open Modifications folder" Command="{Binding OpenModsFolderCommand}" />
             </StackPanel>
@@ -136,28 +152,36 @@
         <DataTemplate DataType="vm:FastFlagsPageViewModel">
             <StackPanel>
                 <TextBlock Classes="description" Margin="0,8,0,12" Text="{Binding Notice, Converter={StaticResource Plain}}" />
-                <Border Classes="option">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <StackPanel>
-                            <TextBlock Classes="title" Text="{x:Static res:Strings.Menu_FastFlags_ManagerEnabled_Title}" />
-                            <TextBlock Classes="description" Text="{Binding Source={x:Static res:Strings.Menu_FastFlags_ManagerEnabled_Description}, Converter={StaticResource Plain}}" />
-                        </StackPanel>
-                        <ToggleSwitch Grid.Column="1" OnContent="" OffContent="" IsChecked="{Binding UseFastFlagManager}" />
-                    </Grid>
+                <Border Classes="group">
+                    <StackPanel>
+                        <Border Classes="option">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel>
+                                    <TextBlock Classes="title" Text="{x:Static res:Strings.Menu_FastFlags_ManagerEnabled_Title}" />
+                                    <TextBlock Classes="description" Text="{Binding Source={x:Static res:Strings.Menu_FastFlags_ManagerEnabled_Description}, Converter={StaticResource Plain}}" />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" OnContent="" OffContent="" IsChecked="{Binding UseFastFlagManager}" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
                 </Border>
 
                 <TextBlock Classes="header" Text="{x:Static res:Strings.Common_Presets}" />
-                <Border Classes="option">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Classes="title" VerticalAlignment="Center" Text="{x:Static res:Strings.Menu_FastFlags_Presets_MSAA_Title}" />
-                        <ComboBox Grid.Column="1" MinWidth="160" ItemsSource="{Binding MSAALevels}" SelectedItem="{Binding SelectedMSAALevel}" />
-                    </Grid>
-                </Border>
-                <Border Classes="option">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Classes="title" VerticalAlignment="Center" Text="{x:Static res:Strings.Menu_FastFlags_Presets_TextureQuality_Title}" />
-                        <ComboBox Grid.Column="1" MinWidth="160" ItemsSource="{Binding TextureQualities}" SelectedItem="{Binding SelectedTextureQuality}" />
-                    </Grid>
+                <Border Classes="group">
+                    <StackPanel>
+                        <Border Classes="option">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="title" VerticalAlignment="Center" Text="{x:Static res:Strings.Menu_FastFlags_Presets_MSAA_Title}" />
+                                <ComboBox Grid.Column="1" MinWidth="160" ItemsSource="{Binding MSAALevels}" SelectedItem="{Binding SelectedMSAALevel}" />
+                            </Grid>
+                        </Border>
+                        <Border Classes="option">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="title" VerticalAlignment="Center" Text="{x:Static res:Strings.Menu_FastFlags_Presets_TextureQuality_Title}" />
+                                <ComboBox Grid.Column="1" MinWidth="160" ItemsSource="{Binding TextureQualities}" SelectedItem="{Binding SelectedTextureQuality}" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
                 </Border>
 
                 <TextBlock Classes="header" Text="Flags" />
@@ -170,14 +194,18 @@
                 <ItemsControl ItemsSource="{Binding Flags}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="vm:FastFlagEntry">
-                            <Border Classes="option" Padding="12,6">
-                                <Grid ColumnDefinitions="*,8,160,8,Auto">
-                                    <SelectableTextBlock Grid.Column="0" VerticalAlignment="Center" FontFamily="monospace" Text="{Binding Name}" />
-                                    <TextBox Grid.Column="2" Text="{Binding Value}" />
-                                    <Button Grid.Column="4" Content="✕" ToolTip.Tip="{x:Static res:Strings.Common_Delete}"
-                                            Command="{Binding $parent[ItemsControl].((vm:FastFlagsPageViewModel)DataContext).RemoveFlagCommand}"
-                                            CommandParameter="{Binding}" />
-                                </Grid>
+                            <Border Classes="group">
+                                <StackPanel>
+                                    <Border Classes="option" Padding="12,6">
+                                        <Grid ColumnDefinitions="*,8,160,8,Auto">
+                                            <SelectableTextBlock Grid.Column="0" VerticalAlignment="Center" FontFamily="Menlo, Consolas, monospace" Text="{Binding Name}" />
+                                            <TextBox Grid.Column="2" Text="{Binding Value}" />
+                                            <Button Grid.Column="4" Content="✕" ToolTip.Tip="{x:Static res:Strings.Common_Delete}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:FastFlagsPageViewModel)DataContext).RemoveFlagCommand}"
+                                                    CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -189,29 +217,33 @@
         <!-- ============================== Appearance -->
         <DataTemplate DataType="vm:AppearancePageViewModel">
             <StackPanel Margin="0,16,0,0">
-                <Border Classes="option">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Classes="title" VerticalAlignment="Center" Text="{x:Static res:Strings.Menu_Appearance_Global_Theme_Title}" />
-                        <ComboBox Grid.Column="1" MinWidth="200" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" />
-                    </Grid>
-                </Border>
-                <Border Classes="option">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <StackPanel>
-                            <TextBlock Classes="title" Text="{x:Static res:Strings.Menu_Appearance_Language_Title}" />
-                            <TextBlock Classes="description" Text="{x:Static res:Strings.Menu_Appearance_Language_Description}" />
-                        </StackPanel>
-                        <ComboBox Grid.Column="1" MinWidth="200" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" />
-                    </Grid>
-                </Border>
-                <Border Classes="option">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <StackPanel>
-                            <TextBlock Classes="title" Text="{x:Static res:Strings.Menu_Appearance_CustomisationTitle_Title}" />
-                            <TextBlock Classes="description" Text="{Binding Source={x:Static res:Strings.Menu_Appearance_CustomisationTitle_Description}, Converter={StaticResource Plain}}" />
-                        </StackPanel>
-                        <TextBox Grid.Column="1" MinWidth="200" Text="{Binding BootstrapperTitle}" />
-                    </Grid>
+                <Border Classes="group">
+                    <StackPanel>
+                        <Border Classes="option">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="title" VerticalAlignment="Center" Text="{x:Static res:Strings.Menu_Appearance_Global_Theme_Title}" />
+                                <ComboBox Grid.Column="1" MinWidth="200" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" />
+                            </Grid>
+                        </Border>
+                        <Border Classes="option">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel>
+                                    <TextBlock Classes="title" Text="{x:Static res:Strings.Menu_Appearance_Language_Title}" />
+                                    <TextBlock Classes="description" Text="{x:Static res:Strings.Menu_Appearance_Language_Description}" />
+                                </StackPanel>
+                                <ComboBox Grid.Column="1" MinWidth="200" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" />
+                            </Grid>
+                        </Border>
+                        <Border Classes="option">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel>
+                                    <TextBlock Classes="title" Text="{x:Static res:Strings.Menu_Appearance_CustomisationTitle_Title}" />
+                                    <TextBlock Classes="description" Text="{Binding Source={x:Static res:Strings.Menu_Appearance_CustomisationTitle_Description}, Converter={StaticResource Plain}}" />
+                                </StackPanel>
+                                <TextBox Grid.Column="1" MinWidth="200" Text="{Binding BootstrapperTitle}" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
                 </Border>
             </StackPanel>
         </DataTemplate>
@@ -219,41 +251,45 @@
         <!-- ============================== macOS -->
         <DataTemplate DataType="vm:MacPageViewModel">
             <StackPanel Margin="0,16,0,0">
-                <Border Classes="option">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <StackPanel>
-                            <TextBlock Classes="title" Text="Roblox links" />
-                            <TextBlock Classes="description" Text="{Binding LinkHandler}" />
-                        </StackPanel>
-                        <Button Grid.Column="1" VerticalAlignment="Center" Content="Use Corestrap" Command="{Binding RegisterLinksCommand}" />
-                    </Grid>
-                </Border>
-                <Border Classes="option">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <StackPanel Margin="0,0,12,0">
-                            <TextBlock Classes="title" Text="Roblox location" />
-                            <SelectableTextBlock Classes="description" Text="{Binding RobloxLocation}" />
-                        </StackPanel>
-                        <Button Grid.Column="1" VerticalAlignment="Center" Content="Show in Finder" Command="{Binding OpenFolderCommand}" CommandParameter="roblox" />
-                    </Grid>
-                </Border>
-                <Border Classes="option" IsVisible="{Binding IsAppleSilicon}">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <StackPanel>
-                            <TextBlock Classes="title" Text="Use the Intel version of Roblox" />
-                            <TextBlock Classes="description" Text="Runs Roblox through Rosetta 2 instead of natively on Apple Silicon. Only useful for troubleshooting. Roblox is downloaded again on the next launch." />
-                        </StackPanel>
-                        <ToggleSwitch Grid.Column="1" OnContent="" OffContent="" IsChecked="{Binding ForceIntelRoblox}" />
-                    </Grid>
-                </Border>
-                <Border Classes="option">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <StackPanel>
-                            <TextBlock Classes="title" Text="Re-sign Roblox after changes" />
-                            <TextBlock Classes="description" Text="Ad-hoc signs Roblox's app after Corestrap applies FastFlags. Leave off unless macOS refuses to open Roblox." />
-                        </StackPanel>
-                        <ToggleSwitch Grid.Column="1" OnContent="" OffContent="" IsChecked="{Binding ResignRobloxBundle}" />
-                    </Grid>
+                <Border Classes="group">
+                    <StackPanel>
+                        <Border Classes="option">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel>
+                                    <TextBlock Classes="title" Text="Roblox links" />
+                                    <TextBlock Classes="description" Text="{Binding LinkHandler}" />
+                                </StackPanel>
+                                <Button Grid.Column="1" VerticalAlignment="Center" Content="Use Corestrap" Command="{Binding RegisterLinksCommand}" />
+                            </Grid>
+                        </Border>
+                        <Border Classes="option">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Margin="0,0,12,0">
+                                    <TextBlock Classes="title" Text="Roblox location" />
+                                    <SelectableTextBlock Classes="description" Text="{Binding RobloxLocation}" />
+                                </StackPanel>
+                                <Button Grid.Column="1" VerticalAlignment="Center" Content="Show in Finder" Command="{Binding OpenFolderCommand}" CommandParameter="roblox" />
+                            </Grid>
+                        </Border>
+                        <Border Classes="option" IsVisible="{Binding IsAppleSilicon}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel>
+                                    <TextBlock Classes="title" Text="Use the Intel version of Roblox" />
+                                    <TextBlock Classes="description" Text="Runs Roblox through Rosetta 2 instead of natively on Apple Silicon. Only useful for troubleshooting. Roblox is downloaded again on the next launch." />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" OnContent="" OffContent="" IsChecked="{Binding ForceIntelRoblox}" />
+                            </Grid>
+                        </Border>
+                        <Border Classes="option">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel>
+                                    <TextBlock Classes="title" Text="Re-sign Roblox after changes" />
+                                    <TextBlock Classes="description" Text="Ad-hoc signs Roblox's app after Corestrap applies FastFlags. Leave off unless macOS refuses to open Roblox." />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" OnContent="" OffContent="" IsChecked="{Binding ResignRobloxBundle}" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
                 </Border>
 
                 <TextBlock Classes="header" Text="Folders" />
@@ -287,12 +323,17 @@
         </DataTemplate>
     </Window.DataTemplates>
 
-    <Grid ColumnDefinitions="220,*" RowDefinitions="*,Auto">
-        <!-- navigation -->
-        <Border Grid.Column="0" Grid.RowSpan="2" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
-            <DockPanel Margin="8,16">
-                <TextBlock DockPanel.Dock="Top" Margin="12,0,0,12" FontSize="18" FontWeight="SemiBold" Text="Corestrap" />
-                <ListBox Name="Navigation" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}" Background="Transparent">
+    <!--
+      macOS settings layout. With MacGlass (Backdrop.Sidebar) the sidebar is a floating Liquid Glass panel on
+      macOS 26, or sidebar vibrancy before that; the traffic lights sit at the top of the sidebar.
+      Without native materials (tests) the sidebar gets a plain fill.
+    -->
+    <Grid ColumnDefinitions="220,*">
+        <Border Grid.Column="0" Name="Sidebar" Classes="sidebar">
+            <DockPanel Margin="10,46,10,12">
+                <TextBlock DockPanel.Dock="Top" Margin="10,0,0,10" FontSize="11" FontWeight="SemiBold"
+                           Foreground="{DynamicResource MacSecondaryText}" Text="Corestrap" />
+                <ListBox Name="Navigation" Classes="sidebar" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}">
                     <ListBox.ItemTemplate>
                         <DataTemplate DataType="vm:SettingsPage">
                             <TextBlock Text="{Binding Title}" />
@@ -302,21 +343,24 @@
             </DockPanel>
         </Border>
 
-        <!-- page -->
-        <ScrollViewer Grid.Column="1" Grid.Row="0" Padding="28,20,28,20">
-            <StackPanel>
-                <TextBlock Classes="pagetitle" Text="{Binding SelectedPage.Title}" />
-                <TextBlock Classes="description" FontSize="14" Text="{Binding SelectedPage.Description}" IsVisible="{Binding SelectedPage.Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                <ContentControl Name="PageContent" Content="{Binding SelectedPage}" />
-            </StackPanel>
-        </ScrollViewer>
+        <Border Grid.Column="1" Name="ContentPane" Classes="content">
+            <Grid RowDefinitions="Auto,*,Auto">
+                <!-- toolbar area: page title in line with the traffic lights, like System Settings -->
+                <TextBlock Grid.Row="0" Margin="28,14,28,0" FontSize="15" FontWeight="SemiBold" Text="{Binding SelectedPage.Title}" />
 
-        <!-- footer -->
-        <Border Grid.Column="1" Grid.Row="1" Padding="20,12" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
-            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                <Button Content="{x:Static res:Strings.Common_Close}" Command="{Binding CloseCommand}" />
-                <Button Classes="accent" Content="{x:Static res:Strings.Menu_Save}" Command="{Binding SaveCommand}" IsDefault="True" />
-            </StackPanel>
+                <ScrollViewer Grid.Row="1" Padding="28,14,28,20">
+                    <StackPanel MaxWidth="680">
+                        <TextBlock Classes="description" FontSize="12" Margin="4,0,0,0" Text="{Binding SelectedPage.Description}"
+                                   IsVisible="{Binding SelectedPage.Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        <ContentControl Name="PageContent" Content="{Binding SelectedPage}" />
+                    </StackPanel>
+                </ScrollViewer>
+
+                <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="20,10,20,16">
+                    <Button Content="{x:Static res:Strings.Common_Close}" Command="{Binding CloseCommand}" />
+                    <Button Classes="accent" Content="{x:Static res:Strings.Menu_Save}" Command="{Binding SaveCommand}" IsDefault="True" />
+                </StackPanel>
+            </Grid>
         </Border>
     </Grid>
 </Window>

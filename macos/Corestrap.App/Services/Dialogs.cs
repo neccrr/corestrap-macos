@@ -5,6 +5,8 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 
@@ -28,24 +30,51 @@ public static class Dialogs
             : buttons == MessageBoxButton.OKCancel ? MessageBoxResult.Cancel
             : MessageBoxResult.OK;
 
+        var dialog = CreateAlert(title, message, icon, buttons, value => result = value);
+
+        if (ActiveWindow is { IsVisible: true } owner && owner != dialog)
+            await dialog.ShowDialog(owner);
+        else
+        {
+            var closed = new TaskCompletionSource();
+            dialog.Closed += (_, _) => closed.TrySetResult();
+            dialog.Show();
+            dialog.Activate();
+            await closed.Task;
+        }
+
+        return result;
+    }
+
+    /// <summary>Builds a window laid out like a macOS alert (NSAlert): app icon on top, bold message, details, then buttons.</summary>
+    internal static Window CreateAlert(string title, string message, MessageBoxImage icon, MessageBoxButton buttons, Action<MessageBoxResult> onAnswer)
+    {
         var dialog = new Window
         {
             Title = title,
-            Width = 440,
+            Width = 300,
             SizeToContent = SizeToContent.Height,
             CanResize = false,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             ShowInTaskbar = false
         };
+        dialog.Opened += (_, _) => MacGlass.Apply(dialog, MacGlass.Backdrop.Window);
 
-        var buttonPanel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
+        var buttonPanel = new Grid();
 
         void AddButton(string text, MessageBoxResult value, bool primary = false)
         {
-            var button = new Button { Content = text, MinWidth = 80, HorizontalContentAlignment = HorizontalAlignment.Center, IsDefault = primary };
+            var button = new Button
+            {
+                Content = text,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Center,
+                IsDefault = primary,
+                IsCancel = value is MessageBoxResult.Cancel or MessageBoxResult.No && !primary
+            };
             if (primary)
                 button.Classes.Add("accent");
-            button.Click += (_, _) => { result = value; dialog.Close(); };
+            button.Click += (_, _) => { onAnswer(value); dialog.Close(); };
             buttonPanel.Children.Add(button);
         }
 
@@ -69,46 +98,68 @@ public static class Dialogs
                 break;
         }
 
-        string glyph = icon switch
+        // two buttons side by side, default on the right; three stack with the default on top
+        if (buttonPanel.Children.Count <= 2)
         {
-            MessageBoxImage.Error => "⛔",
-            MessageBoxImage.Warning => "⚠️",
-            MessageBoxImage.Question => "❓",
-            _ => "ℹ️"
-        };
+            for (int i = 0; i < buttonPanel.Children.Count; i++)
+            {
+                buttonPanel.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+                Grid.SetColumn(buttonPanel.Children[i], i);
+                buttonPanel.Children[i].Margin = new Thickness(i == 0 ? 0 : 4, 0, i == buttonPanel.Children.Count - 1 ? 0 : 4, 0);
+            }
+        }
+        else
+        {
+            int count = buttonPanel.Children.Count;
+            for (int i = 0; i < count; i++)
+            {
+                buttonPanel.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+                Grid.SetRow(buttonPanel.Children[i], count - 1 - i);
+                buttonPanel.Children[i].Margin = new Thickness(0, 0, 0, i == 0 ? 0 : 8);
+            }
+        }
+
+        // first paragraph is the message text, the rest is detail (log path, error text)
+        string[] parts = message.Split("\n\n", 2);
+
+        var text = new StackPanel { Spacing = 6 };
+        text.Children.Add(new SelectableTextBlock
+        {
+            Text = parts[0],
+            FontWeight = FontWeight.Bold,
+            TextWrapping = TextWrapping.Wrap,
+            TextAlignment = TextAlignment.Center
+        });
+        if (parts.Length > 1)
+        {
+            var detail = new SelectableTextBlock { Text = parts[1], TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, FontSize = 11 };
+            detail.Classes.Add("description");
+            text.Children.Add(detail);
+        }
+
+        var iconPanel = new Panel { Width = 64, Height = 64, HorizontalAlignment = HorizontalAlignment.Center };
+        iconPanel.Children.Add(new Image { Source = new Bitmap(AssetLoader.Open(new Uri("avares://Corestrap/Assets/Corestrap.png"))), Width = 64, Height = 64 });
+        if (icon is MessageBoxImage.Error or MessageBoxImage.Warning)
+        {
+            // small caution badge on the app icon, like NSAlert's critical style
+            iconPanel.Children.Add(new TextBlock
+            {
+                Text = "⚠️",
+                FontSize = 22,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Bottom,
+                Margin = new Thickness(0, 0, -6, -4)
+            });
+        }
 
         dialog.Content = new StackPanel
         {
-            Margin = new Thickness(20),
-            Spacing = 16,
-            Children =
-            {
-                new StackPanel
-                {
-                    Orientation = Orientation.Horizontal,
-                    Spacing = 12,
-                    Children =
-                    {
-                        new TextBlock { Text = glyph, FontSize = 26, VerticalAlignment = VerticalAlignment.Top },
-                        new SelectableTextBlock { Text = message, TextWrapping = TextWrapping.Wrap, MaxWidth = 340, VerticalAlignment = VerticalAlignment.Center }
-                    }
-                },
-                buttonPanel
-            }
+            Margin = new Thickness(18, 36, 18, 16),
+            Spacing = 14,
+            Children = { iconPanel, text, buttonPanel }
         };
 
-        if (ActiveWindow is { IsVisible: true } owner && owner != dialog)
-            await dialog.ShowDialog(owner);
-        else
-        {
-            var closed = new TaskCompletionSource();
-            dialog.Closed += (_, _) => closed.TrySetResult();
-            dialog.Show();
-            dialog.Activate();
-            await closed.Task;
-        }
-
-        return result;
+        return dialog;
     }
 
     /// <summary>Show a message box from any thread and wait for the answer.</summary>

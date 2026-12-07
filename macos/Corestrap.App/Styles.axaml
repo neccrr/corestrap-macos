@@ -1,36 +1,284 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- a settings row: title + description on the left, control on the right (upstream OptionControl) -->
-    <Style Selector="Border.option">
-        <Setter Property="Background" Value="#12808080" />
-        <Setter Property="BorderBrush" Value="#30808080" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="6" />
-        <Setter Property="Padding" Value="16,12" />
-        <Setter Property="Margin" Value="0,0,0,6" />
+    <!--
+      macOS look on top of FluentTheme: system font sizes, capsule buttons, grouped "inset" setting
+      sections like System Settings, and translucent fills over the native Liquid Glass / vibrancy
+      materials that Services/MacGlass.cs puts behind each window ("glass" class). Without native
+      materials (headless tests, other OSes) windows fall back to the plain colours below.
+    -->
+
+    <Styles.Resources>
+        <ResourceDictionary>
+            <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
+            <CornerRadius x:Key="OverlayCornerRadius">10</CornerRadius>
+            <CornerRadius x:Key="GroupCornerRadius">12</CornerRadius>
+
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="MacWindowBackground" Color="#ECECEC" />
+                    <SolidColorBrush x:Key="MacSidebarBackground" Color="#E3E3E3" />
+                    <SolidColorBrush x:Key="MacContentBackground" Color="#F2F6F6F6" />
+                    <SolidColorBrush x:Key="MacGroupBackground" Color="#B3FFFFFF" />
+                    <SolidColorBrush x:Key="MacGroupStroke" Color="#12000000" />
+                    <SolidColorBrush x:Key="MacSeparator" Color="#14000000" />
+                    <SolidColorBrush x:Key="MacSecondaryText" Color="#85000000" />
+                    <SolidColorBrush x:Key="MacTertiaryText" Color="#59000000" />
+                    <SolidColorBrush x:Key="MacSidebarSelection" Color="#17000000" />
+                    <SolidColorBrush x:Key="MacSidebarHover" Color="#0A000000" />
+
+                    <SolidColorBrush x:Key="ButtonBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#E6E6E6" />
+                    <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#80FFFFFF" />
+                    <SolidColorBrush x:Key="ButtonBorderBrush" Color="#1F000000" />
+                    <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#26000000" />
+                    <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#26000000" />
+                    <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#0F000000" />
+
+                    <SolidColorBrush x:Key="ComboBoxBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#E6E6E6" />
+                    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#1F000000" />
+                    <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#26000000" />
+
+                    <SolidColorBrush x:Key="TextControlBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="TextControlBorderBrush" Color="#1F000000" />
+                    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#2E000000" />
+
+                    <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="#1F000000" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOffPointerOver" Color="#26000000" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOffPressed" Color="#2E000000" />
+                    <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="Transparent" />
+                    <SolidColorBrush x:Key="ToggleSwitchStrokeOffPointerOver" Color="Transparent" />
+                    <SolidColorBrush x:Key="ToggleSwitchStrokeOffPressed" Color="Transparent" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOff" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPointerOver" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPressed" Color="#F2F2F2" />
+
+                    <SolidColorBrush x:Key="ListBoxItemBackgroundPointerOver" Color="#0A000000" />
+                    <SolidColorBrush x:Key="ListBoxItemBackgroundSelected" Color="#17000000" />
+                    <SolidColorBrush x:Key="ListBoxItemBackgroundSelectedPointerOver" Color="#1C000000" />
+                    <SolidColorBrush x:Key="ListBoxItemBackgroundPressed" Color="#1C000000" />
+                    <SolidColorBrush x:Key="ListBoxItemBackgroundSelectedPressed" Color="#21000000" />
+                </ResourceDictionary>
+
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="MacWindowBackground" Color="#1E1E1E" />
+                    <SolidColorBrush x:Key="MacSidebarBackground" Color="#2A2A2A" />
+                    <SolidColorBrush x:Key="MacContentBackground" Color="#E61E1E1E" />
+                    <SolidColorBrush x:Key="MacGroupBackground" Color="#0FFFFFFF" />
+                    <SolidColorBrush x:Key="MacGroupStroke" Color="#14FFFFFF" />
+                    <SolidColorBrush x:Key="MacSeparator" Color="#17FFFFFF" />
+                    <SolidColorBrush x:Key="MacSecondaryText" Color="#8CFFFFFF" />
+                    <SolidColorBrush x:Key="MacTertiaryText" Color="#59FFFFFF" />
+                    <SolidColorBrush x:Key="MacSidebarSelection" Color="#1FFFFFFF" />
+                    <SolidColorBrush x:Key="MacSidebarHover" Color="#0FFFFFFF" />
+
+                    <SolidColorBrush x:Key="ButtonBackground" Color="#3DFFFFFF" />
+                    <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#45FFFFFF" />
+                    <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#59FFFFFF" />
+                    <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#1AFFFFFF" />
+                    <SolidColorBrush x:Key="ButtonBorderBrush" Color="#0FFFFFFF" />
+                    <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#14FFFFFF" />
+                    <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#14FFFFFF" />
+                    <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#0AFFFFFF" />
+
+                    <SolidColorBrush x:Key="ComboBoxBackground" Color="#3DFFFFFF" />
+                    <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#45FFFFFF" />
+                    <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#59FFFFFF" />
+                    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#0FFFFFFF" />
+                    <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#14FFFFFF" />
+
+                    <SolidColorBrush x:Key="TextControlBackground" Color="#14FFFFFF" />
+                    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#1AFFFFFF" />
+                    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#1AFFFFFF" />
+                    <SolidColorBrush x:Key="TextControlBorderBrush" Color="#1AFFFFFF" />
+                    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#26FFFFFF" />
+
+                    <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="#26FFFFFF" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOffPointerOver" Color="#2EFFFFFF" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOffPressed" Color="#38FFFFFF" />
+                    <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="Transparent" />
+                    <SolidColorBrush x:Key="ToggleSwitchStrokeOffPointerOver" Color="Transparent" />
+                    <SolidColorBrush x:Key="ToggleSwitchStrokeOffPressed" Color="Transparent" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOff" Color="#E6E6E6" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPointerOver" Color="#F2F2F2" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPressed" Color="#FFFFFF" />
+
+                    <SolidColorBrush x:Key="ListBoxItemBackgroundPointerOver" Color="#0FFFFFFF" />
+                    <SolidColorBrush x:Key="ListBoxItemBackgroundSelected" Color="#1FFFFFFF" />
+                    <SolidColorBrush x:Key="ListBoxItemBackgroundSelectedPointerOver" Color="#24FFFFFF" />
+                    <SolidColorBrush x:Key="ListBoxItemBackgroundPressed" Color="#24FFFFFF" />
+                    <SolidColorBrush x:Key="ListBoxItemBackgroundSelectedPressed" Color="#29FFFFFF" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <!-- ===================================================================== windows -->
+
+    <!-- macOS body text is 13pt; the title bar is hidden and its traffic lights sit over the content -->
+    <Style Selector="Window">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Background" Value="{DynamicResource MacWindowBackground}" />
+        <Setter Property="TransparencyLevelHint" Value="Transparent" />
+        <Setter Property="ExtendClientAreaToDecorationsHint" Value="True" />
+        <Setter Property="ExtendClientAreaTitleBarHeightHint" Value="-1" />
     </Style>
+
+    <!-- ===================================================================== controls -->
+
+    <!-- push buttons are capsules on macOS 26 -->
+    <Style Selector="Button">
+        <Setter Property="CornerRadius" Value="99" />
+        <Setter Property="Padding" Value="14,4" />
+        <Setter Property="MinHeight" Value="26" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="Button.large">
+        <Setter Property="Padding" Value="20,7" />
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <!-- borderless text button (About, links) -->
+    <Style Selector="Button.plain">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource MacSecondaryText}" />
+    </Style>
+    <Style Selector="Button.plain:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource MacSidebarHover}" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <Style Selector="ComboBox">
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="MinHeight" Value="26" />
+        <Setter Property="Padding" Value="10,3,6,3" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="TextBox">
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="MinHeight" Value="26" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="ProgressBar">
+        <Setter Property="MinHeight" Value="6" />
+        <Setter Property="Height" Value="6" />
+        <Setter Property="CornerRadius" Value="3" />
+    </Style>
+
+    <!-- ===================================================================== text -->
+
     <Style Selector="TextBlock.title">
-        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style Selector=":is(TextBlock).description">
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="Opacity" Value="0.7" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Foreground" Value="{DynamicResource MacSecondaryText}" />
         <Setter Property="TextWrapping" Value="Wrap" />
         <Setter Property="Margin" Value="0,2,0,0" />
     </Style>
+    <!-- section header above a group, like System Settings -->
     <Style Selector="TextBlock.header">
-        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Margin" Value="0,16,0,8" />
+        <Setter Property="Margin" Value="4,22,0,8" />
     </Style>
     <Style Selector="TextBlock.pagetitle">
-        <Setter Property="FontSize" Value="26" />
-        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="FontWeight" Value="Bold" />
     </Style>
     <Style Selector="TextBlock.notice">
         <Setter Property="TextWrapping" Value="Wrap" />
-        <Setter Property="Opacity" Value="0.8" />
+        <Setter Property="Foreground" Value="{DynamicResource MacSecondaryText}" />
+    </Style>
+
+    <!-- ===================================================================== grouped settings -->
+
+    <!-- a row on its own (launch menu cards) -->
+    <Style Selector="Border.option">
+        <Setter Property="Background" Value="{DynamicResource MacGroupBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource MacGroupStroke}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource GroupCornerRadius}" />
+        <Setter Property="Padding" Value="14,12" />
+        <Setter Property="Margin" Value="0,0,0,4" />
+    </Style>
+
+    <!-- an inset group of rows: rounded box, hairlines between rows -->
+    <Style Selector="Border.group">
+        <Setter Property="Background" Value="{DynamicResource MacGroupBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource MacGroupStroke}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource GroupCornerRadius}" />
+        <Setter Property="Padding" Value="14,0" />
+        <Setter Property="Margin" Value="0,0,0,4" />
+    </Style>
+    <Style Selector="Border.group > StackPanel > Border.option">
+        <Setter Property="Padding" Value="0,10" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="BorderBrush" Value="{DynamicResource MacSeparator}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="Border.group > StackPanel > Border.option:nth-child(1)">
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Border.option:disabled">
+        <Setter Property="Opacity" Value="0.5" />
+    </Style>
+
+    <!-- ===================================================================== sidebar -->
+
+    <!-- plain fallback; over native materials the sidebar is clear and the content pane is the window background -->
+    <Style Selector="Border.sidebar">
+        <Setter Property="Background" Value="{DynamicResource MacSidebarBackground}" />
+    </Style>
+    <Style Selector="Window.glass Border.sidebar">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Window.liquidglass Border.sidebar">
+        <Setter Property="Margin" Value="8,8,0,8" />
+    </Style>
+    <Style Selector="Window.liquidglass Border.sidebar > DockPanel">
+        <Setter Property="Margin" Value="6,38,6,8" />
+    </Style>
+    <Style Selector="Border.content">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Window.glass Border.content">
+        <Setter Property="Background" Value="{DynamicResource MacContentBackground}" />
+    </Style>
+    <!-- Liquid Glass: the content pane is the window itself, the glass sidebar floats over it -->
+    <Style Selector="Window.liquidglass Border.content">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+    <Style Selector="ListBox.sidebar">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="ListBox.sidebar ListBoxItem">
+        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="Margin" Value="0,1" />
+        <Setter Property="MinHeight" Value="30" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="ListBox.sidebar ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="ListBox.sidebar ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource MacSidebarSelection}" />
+    </Style>
+    <Style Selector="ListBox.sidebar ListBoxItem:selected">
+        <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 </Styles>
