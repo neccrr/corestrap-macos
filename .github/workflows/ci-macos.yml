@@ -1,0 +1,99 @@
+name: CI (macOS)
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Unit tests
+    runs-on: macos-latest
+    steps:
+    - uses: actions/checkout@v6
+
+    - uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: '10.0.x'
+
+    - name: Test
+      working-directory: macos
+      run: dotnet test Corestrap.Mac.sln -c Release
+
+  app:
+    name: Build Corestrap.app
+    runs-on: macos-latest
+    needs: test
+    steps:
+    - uses: actions/checkout@v6
+
+    - uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: '10.0.x'
+
+    - name: Build and ad-hoc sign
+      env:
+        COMMIT_HASH: ${{ github.sha }}
+        COMMIT_REF: ${{ github.ref_type }}/${{ github.ref_name }}
+      run: ./macos/scripts/build-app.sh Release
+
+    - name: Check bundle
+      run: |
+        app=macos/out/Corestrap.app
+        lipo -archs "$app/Contents/MacOS/CorestrapLauncher"
+        file "$app/Contents/MacOS/corestrap-arm64" "$app/Contents/MacOS/corestrap-x86_64"
+        plutil -p "$app/Contents/Info.plist" | grep -A4 CFBundleURLSchemes
+        codesign --verify --deep --strict "$app"
+
+    # end-to-end against Roblox's real CDN: download, extract with ditto, FastFlags
+    - name: Smoke test (native arm64 Roblox)
+      run: |
+        cli=macos/out/Corestrap.app/Contents/MacOS/corestrap
+        "$cli" status
+        "$cli" flags set FIntDebugForceMSAASamples 4
+        "$cli" install
+        "$cli" status
+        player=$(ls -d "$HOME/Library/Application Support/corestrap/Versions/"*/RobloxPlayer.app)
+        echo "Installed: $player"
+        lipo -archs "$player/Contents/MacOS/RobloxPlayer"
+        test -f "$player/Contents/MacOS/ClientSettings/ClientAppSettings.json"
+        cat "$player/Contents/MacOS/ClientSettings/ClientAppSettings.json"
+        ! xattr -r "$player" | grep -q com.apple.quarantine
+        # Roblox keeps its own signature (Team ID); only the resource seal changes because of ClientSettings
+        codesign -d --verbose=2 "$player" 2>&1 | grep -E "Authority|TeamIdentifier"
+
+    # macOS must still launch the bundle with FastFlags inside it, and Roblox must write its log where ActivityWatcher looks
+    - name: Smoke test (launch Roblox)
+      run: |
+        cli=macos/out/Corestrap.app/Contents/MacOS/corestrap
+        "$cli" play
+        sleep 5
+        pgrep -lx RobloxPlayer
+        ls -la "$HOME/Library/Logs/Roblox/" | tail -5
+        ls "$HOME/Library/Logs/Roblox/" | grep -i player
+        pkill -x RobloxPlayer || true
+        pkill -f "corestrap-arm64 watcher" || true
+
+    - name: Smoke test (Intel Roblox fallback)
+      run: |
+        cli=macos/out/Corestrap.app/Contents/MacOS/corestrap
+        settings="$HOME/Library/Application Support/corestrap/MacSettings.json"
+        sed -i '' 's/"ForceIntelRoblox": false/"ForceIntelRoblox": true/' "$settings"
+        "$cli" install --force
+        player=$(ls -d "$HOME/Library/Application Support/corestrap/Versions/"*/RobloxPlayer.app)
+        lipo -archs "$player/Contents/MacOS/RobloxPlayer"
+
+    - name: Upload logs
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: corestrap-macos-logs-${{ github.sha }}
+        path: ~/Library/Logs/corestrap/
+
+    - name: Package
+      run: ditto -c -k --keepParent macos/out/Corestrap.app macos/out/Corestrap-macOS.zip
+
+    - name: Upload app
+      uses: actions/upload-artifact@v7
+      with:
+        name: Corestrap-macOS-${{ github.sha }}
+        path: macos/out/Corestrap-macOS.zip
