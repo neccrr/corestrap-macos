@@ -5,7 +5,9 @@ truth: the macOS projects **link** its platform-neutral files instead of copying
 merge from upstream brings fixes to both platforms.
 
 Status: **phase 2**: `Corestrap.app` has a real UI (Avalonia): a launch menu, settings, and a progress
-window for Roblox updates. Opening links from roblox.com goes straight to Roblox, as on Windows.
+window for Roblox updates. It is styled like a native Mac app: the system font, capsule buttons and grouped
+settings like System Settings, a Liquid Glass sidebar on macOS 26 (`NSGlassEffectView`), and sidebar/window
+vibrancy (`NSVisualEffectView`) on macOS 14 and 15 (`Corestrap.App/Services/MacGlass.cs`). Opening links from roblox.com goes straight to Roblox, as on Windows.
 
 ## Install and use
 

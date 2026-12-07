@@ -10,6 +10,8 @@ public partial class BootstrapperWindow : Window
     {
         InitializeComponent();
 
+        Opened += (_, _) => Services.MacGlass.Apply(this, Services.MacGlass.Backdrop.Window);
+
         // closing the window cancels, like upstream's close button on the bootstrapper dialog
         Closing += (_, _) =>
         {

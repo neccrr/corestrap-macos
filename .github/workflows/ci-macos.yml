@@ -33,6 +33,9 @@ jobs:
     name: Build Corestrap.app
     runs-on: macos-latest
     needs: test
+    env:
+      # `snap <name>`: desktop screenshot, saved for upload and printed (small JPEG, base64) to the log
+      BASH_ENV: ${{ github.workspace }}/macos/scripts/ci-snap.sh
     steps:
     - uses: actions/checkout@v6
 
@@ -98,7 +101,20 @@ jobs:
         grep -h "Showing launch menu" "$log"/*.log
         after=$(pgrep -x RobloxPlayer | sort | tr '\n' ' ' || true)
         if [ "$before" != "$after" ]; then echo "Roblox started without the menu ([$before] -> [$after])"; exit 1; fi
-        screencapture -x "$RUNNER_TEMP/launch-menu.png" || true
+        grep -h "MacGlass" "$log"/*.log || true
+        sw_vers
+        snap launch-menu
+        pkill -f "Corestrap-arm64" || true
+
+    # settings window with the native glass sidebar (screenshot only; the headless UI tests check the pages)
+    - name: Smoke test (settings window)
+      timeout-minutes: 3
+      run: |
+        log="$HOME/Library/Logs/corestrap"
+        open -a "$PWD/macos/out/Corestrap.app" --args --settings
+        sleep 8
+        grep -h "Showing settings" "$log"/*.log
+        snap settings
         pkill -f "Corestrap-arm64" || true
 
     # a roblox-player:// link (Play on roblox.com) must reach the app through the universal stub and launch Roblox
@@ -113,7 +129,7 @@ jobs:
             grep -q "Received link (roblox-player:1" "$log"/*.log && [ "$now" != "$before" ] && break
             sleep 1
         done
-        screencapture -x "$RUNNER_TEMP/after-link.png" || true
+        snap after-link
         grep -h "AppFlow\|Roblox started\|MacBootstrapper" "$log"/*.log | tail -20 || true
         grep -h "Received link (roblox-player:1" "$log"/*.log
         after=$(pgrep -x RobloxPlayer | sort | tr '\n' ' ' || true)

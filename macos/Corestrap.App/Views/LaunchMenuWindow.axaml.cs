@@ -13,6 +13,7 @@ public partial class LaunchMenuWindow : Window
         InitializeComponent();
         UpdateWordmark();
         ActualThemeVariantChanged += (_, _) => UpdateWordmark();
+        Opened += (_, _) => Services.MacGlass.Apply(this, Services.MacGlass.Backdrop.Window);
     }
 
     // like upstream LaunchMenuDialog: WordmarkLight (black lettering) for the light theme, WordmarkDark (white lettering) for dark

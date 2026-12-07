@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Media;
 using Bloxstrap;
 using Bloxstrap.Cli;
 
@@ -22,10 +23,18 @@ internal static class Program
     }
 
     // also used by the designer and the headless UI tests
-    public static AppBuilder BuildAvaloniaApp() =>
-        AppBuilder.Configure<CorestrapApplication>()
+    public static AppBuilder BuildAvaloniaApp()
+    {
+        var builder = AppBuilder.Configure<CorestrapApplication>()
             .UsePlatformDetect()
             .WithInterFont()
             .With(new MacOSPlatformOptions { DisableDefaultApplicationMenuItems = false })
             .LogToTrace();
+
+        // San Francisco, the macOS system font, instead of the bundled Inter
+        if (OperatingSystem.IsMacOS())
+            builder = builder.With(new FontManagerOptions { DefaultFamilyName = ".AppleSystemUIFont" });
+
+        return builder;
+    }
 }

@@ -104,3 +104,32 @@ public class WindowTests
 
     private static void Dispatch() => Avalonia.Threading.Dispatcher.UIThread.RunJobs();
 }
+
+public class DialogTests
+{
+    [AvaloniaTheory]
+    [InlineData("light")]
+    [InlineData("dark")]
+    public void AlertLooksLikeNSAlert(string theme)
+    {
+        Application.Current!.RequestedThemeVariant = theme == "dark" ? ThemeVariant.Dark : ThemeVariant.Light;
+
+        System.Windows.MessageBoxResult? answer = null;
+        var dialog = CorestrapMac.Services.Dialogs.CreateAlert("Corestrap",
+            "Could not reach Roblox's servers. Check your internet connection and try again.\n\nLog file: ~/Library/Logs/corestrap/Corestrap.log",
+            System.Windows.MessageBoxImage.Error, System.Windows.MessageBoxButton.OKCancel, r => answer = r);
+        dialog.Show();
+        dialog.UpdateLayout();
+
+        var buttons = dialog.GetLogicalDescendants().OfType<Button>().ToList();
+        Assert.Equal(2, buttons.Count);
+        Assert.True(buttons.Single(b => b.IsDefault).Classes.Contains("accent"));
+
+        using (var frame = dialog.CaptureRenderedFrame())
+            frame!.Save(Path.Combine(TestApp.Screenshots, $"alert-{theme}.png"));
+
+        buttons.Single(b => b.IsDefault).RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal(System.Windows.MessageBoxResult.OK, answer);
+        Application.Current!.RequestedThemeVariant = ThemeVariant.Default;
+    }
+}
