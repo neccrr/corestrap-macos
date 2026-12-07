@@ -346,7 +346,7 @@
         <Border Grid.Column="1" Name="ContentPane" Classes="content">
             <Grid RowDefinitions="Auto,*,Auto">
                 <!-- toolbar area: page title in line with the traffic lights, like System Settings -->
-                <TextBlock Grid.Row="0" Margin="28,14,28,0" FontSize="15" FontWeight="SemiBold" Text="{Binding SelectedPage.Title}" />
+                <TextBlock Grid.Row="0" Margin="28,10,28,0" FontSize="15" FontWeight="SemiBold" Text="{Binding SelectedPage.Title}" />
 
                 <ScrollViewer Grid.Row="1" Padding="28,14,28,20">
                     <StackPanel MaxWidth="680">
