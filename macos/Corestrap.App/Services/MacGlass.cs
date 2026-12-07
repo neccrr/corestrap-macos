@@ -58,7 +58,10 @@ public static class MacGlass
             if (contentView == IntPtr.Zero)
                 return;
 
-            var size = window.ClientSize;
+            // the content view's own bounds: with the hidden title bar it is taller than Avalonia's ClientSize
+            // can be at this point, and the panels must line up with the real window edges
+            CGRect bounds = ObjC.SendRectResult(contentView, "bounds");
+            var size = bounds.Width > 0 && bounds.Height > 0 ? new Avalonia.Size(bounds.Width, bounds.Height) : window.ClientSize;
             bool liquid = IsLiquidGlassAvailable;
 
             // 1. full-window material, behind everything Avalonia draws
@@ -98,7 +101,7 @@ public static class MacGlass
             SetAppearance(nsWindow, window.ActualThemeVariant, App.Settings.Prop.Theme);
             window.ActualThemeVariantChanged += (_, _) => SetAppearance(nsWindow, window.ActualThemeVariant, App.Settings.Prop.Theme);
 
-            App.Logger.WriteLine(LOG_IDENT, $"{window.GetType().Name}: {(liquid ? "Liquid Glass" : "vibrancy")} backdrop ({backdrop})");
+            App.Logger.WriteLine(LOG_IDENT, $"{window.GetType().Name}: {(liquid ? "Liquid Glass" : "vibrancy")} backdrop ({backdrop}), content {size.Width}x{size.Height}, client {window.ClientSize.Width}x{window.ClientSize.Height}");
         }
         catch (Exception ex)
         {
@@ -159,14 +162,15 @@ public static class MacGlass
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    private readonly struct CGRect(double x, double y, double width, double height)
+    private struct CGRect(double x, double y, double width, double height)
     {
-        public readonly double X = x, Y = y, Width = width, Height = height;
+        public double X = x, Y = y, Width = width, Height = height;
     }
 
     /// <summary>
     /// objc_msgSend with one exact prototype per call shape (required on arm64, where it is not variadic).
-    /// No struct returns, so the x86_64 objc_msgSend_stret variant is never needed.
+    /// The one struct return (NSRect) goes through objc_msgSend on arm64, where it comes back in registers,
+    /// and objc_msgSend_stret on x86_64, where a 32-byte struct is returned through memory.
     /// </summary>
     private static class ObjC
     {
@@ -197,6 +201,12 @@ public static class MacGlass
         private static extern IntPtr MsgSendRect(IntPtr receiver, IntPtr selector, CGRect arg);
 
         [DllImport(Lib, EntryPoint = "objc_msgSend")]
+        private static extern CGRect MsgSendRectResult(IntPtr receiver, IntPtr selector);
+
+        [DllImport(Lib, EntryPoint = "objc_msgSend_stret")]
+        private static extern void MsgSendStret(out CGRect result, IntPtr receiver, IntPtr selector);
+
+        [DllImport(Lib, EntryPoint = "objc_msgSend")]
         private static extern void MsgSendAddSubview(IntPtr receiver, IntPtr selector, IntPtr view, long place, IntPtr relativeTo);
 
         public static IntPtr Class(string name) => GetClass(name);
@@ -205,6 +215,15 @@ public static class MacGlass
         public static void SendLong(IntPtr r, string sel, long a) => MsgSendLong(r, Selector(sel), a);
         public static void SendDouble(IntPtr r, string sel, double a) => MsgSendDouble(r, Selector(sel), a);
         public static IntPtr SendRect(IntPtr r, string sel, CGRect a) => MsgSendRect(r, Selector(sel), a);
+
+        public static CGRect SendRectResult(IntPtr r, string sel)
+        {
+            if (RuntimeInformation.ProcessArchitecture == Architecture.Arm64)
+                return MsgSendRectResult(r, Selector(sel));
+
+            MsgSendStret(out CGRect result, r, Selector(sel));
+            return result;
+        }
 
         public static void SendAddSubview(IntPtr r, IntPtr view, long place, IntPtr relativeTo) =>
             MsgSendAddSubview(r, Selector("addSubview:positioned:relativeTo:"), view, place, relativeTo);
