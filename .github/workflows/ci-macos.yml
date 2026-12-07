@@ -17,7 +17,17 @@ jobs:
 
     - name: Test
       working-directory: macos
+      env:
+        CORESTRAP_SCREENSHOTS: ${{ github.workspace }}/screenshots
       run: dotnet test Corestrap.Mac.sln -c Release
+
+    # rendered by the headless UI tests, for reviewing UI changes without a Mac
+    - name: Upload screenshots
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: corestrap-macos-screenshots-${{ github.sha }}
+        path: screenshots/
 
   app:
     name: Build Corestrap.app
@@ -39,15 +49,15 @@ jobs:
     - name: Check bundle
       run: |
         app=macos/out/Corestrap.app
-        lipo -archs "$app/Contents/MacOS/CorestrapLauncher"
-        file "$app/Contents/MacOS/corestrap-arm64" "$app/Contents/MacOS/corestrap-x86_64"
+        lipo -archs "$app/Contents/MacOS/Corestrap"
+        file "$app/Contents/MacOS/Corestrap-arm64" "$app/Contents/MacOS/Corestrap-x86_64"
         plutil -p "$app/Contents/Info.plist" | grep -A4 CFBundleURLSchemes
         codesign --verify --deep --strict "$app"
 
     # end-to-end against Roblox's real CDN: download, extract with ditto, FastFlags
     - name: Smoke test (native arm64 Roblox)
       run: |
-        cli=macos/out/Corestrap.app/Contents/MacOS/corestrap
+        cli=macos/out/Corestrap.app/Contents/MacOS/corestrap-cli
         "$cli" status
         "$cli" flags set FIntDebugForceMSAASamples 4
         "$cli" install
@@ -64,18 +74,50 @@ jobs:
     # macOS must still launch the bundle with FastFlags inside it, and Roblox must write its log where ActivityWatcher looks
     - name: Smoke test (launch Roblox)
       run: |
-        cli=macos/out/Corestrap.app/Contents/MacOS/corestrap
+        cli=macos/out/Corestrap.app/Contents/MacOS/corestrap-cli
         "$cli" play
         sleep 5
         pgrep -lx RobloxPlayer
         ls -la "$HOME/Library/Logs/Roblox/" | tail -5
         ls "$HOME/Library/Logs/Roblox/" | grep -i player
         pkill -x RobloxPlayer || true
-        pkill -f "corestrap-arm64 watcher" || true
+        pkill -f "Corestrap-arm64 watcher" || true
+
+    # opened from Finder/Dock: the launch menu must appear instead of Roblox starting
+    - name: Smoke test (open app shows launch menu)
+      run: |
+        log="$HOME/Library/Logs/corestrap"
+        open macos/out/Corestrap.app
+        sleep 8
+        pgrep -fl "Corestrap-arm64"
+        grep -h "Showing launch menu" "$log"/*.log
+        ! pgrep -x RobloxPlayer
+        screencapture -x "$RUNNER_TEMP/launch-menu.png" || true
+        pkill -f "Corestrap-arm64" || true
+
+    # a roblox-player:// link (Play on roblox.com) must reach the app through the universal stub and launch Roblox
+    - name: Smoke test (open roblox-player link)
+      run: |
+        log="$HOME/Library/Logs/corestrap"
+        open "roblox-player:1+launchmode:app"
+        for i in $(seq 1 60); do pgrep -x RobloxPlayer && break; sleep 1; done
+        pgrep -lx RobloxPlayer
+        grep -h "Received link (roblox-player:1" "$log"/*.log
+        screencapture -x "$RUNNER_TEMP/after-link.png" || true
+        pkill -x RobloxPlayer || true
+        pkill -f "Corestrap-arm64" || true
+
+    - name: Upload desktop screenshots
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: corestrap-macos-desktop-${{ github.sha }}
+        path: ${{ runner.temp }}/*.png
+        if-no-files-found: ignore
 
     - name: Smoke test (Intel Roblox fallback)
       run: |
-        cli=macos/out/Corestrap.app/Contents/MacOS/corestrap
+        cli=macos/out/Corestrap.app/Contents/MacOS/corestrap-cli
         settings="$HOME/Library/Application Support/corestrap/MacSettings.json"
         sed -i '' 's/"ForceIntelRoblox": false/"ForceIntelRoblox": true/' "$settings"
         "$cli" install --force
