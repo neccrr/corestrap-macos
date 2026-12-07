@@ -115,4 +115,15 @@ namespace Corestrap.Core.Tests
         public void LocalizedStringsLoad() =>
             Assert.False(String.IsNullOrEmpty(Bloxstrap.Resources.Strings.Bootstrapper_Status_Connecting));
     }
+
+    public class MacSettingsTests
+    {
+        [Fact]
+        public void KeepAppOpenDefaultsOnForExistingSettingsFiles()
+        {
+            // a MacSettings.json written before the option existed
+            var settings = System.Text.Json.JsonSerializer.Deserialize<Bloxstrap.Models.Persistable.MacSettings>("{\"ResignRobloxBundle\":false,\"ForceIntelRoblox\":false}");
+            Assert.True(settings!.KeepAppOpen);
+        }
+    }
 }
