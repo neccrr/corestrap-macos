@@ -140,7 +140,11 @@ public sealed class AppFlow
 
     private void QuitIfIdle()
     {
-        // close the app with its last window, like upstream (it is not a menu bar app)
+        // Mac apps stay running with no windows open (Cmd+Q quits, the Dock icon brings the menu back).
+        // With KeepAppOpen off, quit with the last window like upstream's bootstrapper.
+        if (MacApp.Settings.Prop.KeepAppOpen)
+            return;
+
         Dispatcher.UIThread.Post(() =>
         {
             if (!_busy && _pendingLaunches.Count == 0 && !_desktop.Windows.Any(w => w.IsVisible))
