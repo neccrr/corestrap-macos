@@ -1,8 +1,0 @@
-#!/bin/sh
-# Command-line entry point inside Corestrap.app/Contents/MacOS.
-# Picks the engine build for this Mac: native arm64 on Apple Silicon, x86_64 on Intel
-# (or when the shell itself runs under Rosetta 2).
-dir=$(cd "$(dirname "$0")" && pwd)
-arch=$(uname -m)
-[ "$arch" = "arm64" ] || arch="x86_64"
-exec "$dir/corestrap-$arch" "$@"

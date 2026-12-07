@@ -4,8 +4,10 @@ This folder holds the macOS port of Corestrap. Upstream code in `../Bloxstrap/` 
 truth: the macOS projects **link** its platform-neutral files instead of copying them, so a normal
 merge from upstream brings fixes to both platforms.
 
-Status: **phase 1**: the engine and command line, plus a `Corestrap.app` that opens
-`roblox-player://` links with a small progress window. The full settings UI (Avalonia) is phase 2.
+Status: **phase 2**: `Corestrap.app` has a real UI (Avalonia): a launch menu, settings, and a progress
+window for Roblox updates. It is styled like a native Mac app: the system font, capsule buttons and grouped
+settings like System Settings, a Liquid Glass sidebar on macOS 26 (`NSGlassEffectView`), and sidebar/window
+vibrancy (`NSVisualEffectView`) on macOS 14 and 15 (`Corestrap.App/Services/MacGlass.cs`). Opening links from roblox.com goes straight to Roblox, as on Windows.
 
 ## Install and use
 
@@ -13,10 +15,15 @@ Status: **phase 1**: the engine and command line, plus a `Corestrap.app` that op
 2. Move `Corestrap.app` to `/Applications` (or `~/Applications`).
 3. Builds are ad-hoc signed, not notarized, so the first time: right-click `Corestrap.app` > **Open** > **Open**,
    or run `xattr -dr com.apple.quarantine /Applications/Corestrap.app`.
-4. Open it once. It downloads Roblox, makes itself the handler for `roblox-player` links, and starts Roblox.
-   From then on, **Play** on roblox.com goes through Corestrap.
+4. Open it. The launch menu has **Launch** (download or update Roblox, then start it), **Settings** and
+   **About**. The first launch makes Corestrap the handler for `roblox-player` links, so from then on
+   **Play** on roblox.com goes through Corestrap without the menu.
 
-Command line (`/Applications/Corestrap.app/Contents/MacOS/corestrap --help`):
+Settings has the same pages as on Windows (Integrations, Bootstrapper, Mods, Engine Settings / FastFlags,
+Appearance, About) plus a **macOS** page: link handler, Roblox location, Intel build, re-signing, folders,
+and uninstall.
+
+Command line (`/Applications/Corestrap.app/Contents/MacOS/corestrap-cli --help`):
 
 ```sh
 corestrap                       # update Roblox if needed and launch it
@@ -43,16 +50,17 @@ corestrap uninstall             # give links back to Roblox and delete Corestrap
 ## Build from source
 
 ```sh
-xcode-select --install                 # swiftc, lipo, codesign
+xcode-select --install                 # clang, lipo, codesign
 brew install --cask dotnet-sdk         # .NET 10 SDK (macOS 14 or later)
 
 cd corestrap-macos
-dotnet test macos/Corestrap.Mac.sln    # unit tests (also run on Linux)
-./macos/scripts/build-app.sh           # builds arm64 + x86_64 engines, universal launcher, ad-hoc signs
+dotnet test macos/Corestrap.Mac.sln    # unit + headless UI tests (also run on Linux); screenshots in
+                                       # Corestrap.App.Tests/bin/*/net10.0/screenshots
+./macos/scripts/build-app.sh           # builds arm64 + x86_64 apps, universal launcher stub, ad-hoc signs
 open macos/out/Corestrap.app
 
 codesign --verify --deep --strict macos/out/Corestrap.app
-macos/out/Corestrap.app/Contents/MacOS/corestrap status
+macos/out/Corestrap.app/Contents/MacOS/corestrap-cli status
 ```
 
 For a distributable build, sign with a Developer ID and notarize:
@@ -72,10 +80,13 @@ macos/
     Platform/            App shim, Paths, FileLock (flock), MacOS (ditto/xattr/codesign/Launch Services), Frontend shim
     AppData/             RobloxPlayer.app layout
     Roblox/              MacBootstrapper, MacDeployment, UrlHandlers, MacWatcher
-  Corestrap.Cli/         `corestrap` command line
-  Corestrap.Core.Tests/  xunit tests
-  launcher/main.swift    Cocoa launcher: receives roblox-player:// Apple Events, shows progress
-  bundle/                Info.plist (CFBundleURLTypes), entitlements, CLI wrapper
+    Cli/                 command line (shared by the app's --cli mode and Corestrap.Cli)
+  Corestrap.App/         the app (Avalonia): launch menu, settings, progress window, link handling
+  Corestrap.Cli/         standalone `corestrap` command line for development
+  Corestrap.Core.Tests/  engine tests
+  Corestrap.App.Tests/   headless UI tests (render every window and settings page)
+  launcher/main.c        universal stub: execs Corestrap-arm64 or Corestrap-x86_64 (keeps the PID, so links still arrive)
+  bundle/                Info.plist (CFBundleURLTypes), entitlements, corestrap-cli wrapper
   scripts/               build-app.sh, sign.sh
 ```
 
@@ -102,7 +113,7 @@ On Apple Silicon, Corestrap installs the native arm64 Roblox build and falls bac
 
 ## Not ported yet (`TODO(macos)`)
 
-- **Settings UI, bootstrapper themes, menu bar item:** phase 2, with Avalonia.
+- **Bootstrapper themes, custom themes, menu bar item:** the progress window has one style for now.
 - **File mods** (sounds, cursors, fonts, avatar background, emoji): skipped with a notice. They change
   Roblox's signed bundle and need testing against Roblox's anti-tamper first.
 - **Roblox Studio:** `corestrap studio` explains it is not supported yet.

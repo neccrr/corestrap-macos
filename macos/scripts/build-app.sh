@@ -3,7 +3,7 @@
 #
 #   ./macos/scripts/build-app.sh [Release|Debug]
 #
-# Needs: Xcode Command Line Tools (swiftc, lipo, codesign) and the .NET 10 SDK.
+# Needs: Xcode Command Line Tools (clang, lipo, codesign) and the .NET 10 SDK.
 # Output: macos/out/Corestrap.app
 set -eu
 
@@ -20,11 +20,11 @@ echo "==> Building Corestrap $version ($config)"
 rm -rf "$app" "$out/publish"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 
-# 1. .NET engine, one self-contained single-file binary per architecture
+# 1. the app (Avalonia UI + engine), one self-contained single-file binary per architecture
 for rid in osx-arm64 osx-x64; do
     case "$rid" in osx-arm64) arch=arm64 ;; *) arch=x86_64 ;; esac
     echo "==> dotnet publish $rid"
-    dotnet publish "$here/Corestrap.Cli/Corestrap.Cli.csproj" \
+    dotnet publish "$here/Corestrap.App/Corestrap.App.csproj" \
         -c "$config" -r "$rid" --self-contained true \
         -p:PublishSingleFile=true \
         -p:EnableCompressionInSingleFile=true \
@@ -33,21 +33,21 @@ for rid in osx-arm64 osx-x64; do
         ${COMMIT_HASH:+-p:CommitHash=$COMMIT_HASH} \
         ${COMMIT_REF:+-p:CommitRef=$COMMIT_REF} \
         -o "$out/publish/$rid"
-    cp "$out/publish/$rid/corestrap" "$app/Contents/MacOS/corestrap-$arch"
+    cp "$out/publish/$rid/Corestrap" "$app/Contents/MacOS/Corestrap-$arch"
 done
 
-# 2. Cocoa launcher (receives roblox-player:// links), universal binary
-echo "==> swiftc launcher"
+# 2. main executable: universal stub that execs the build for the running architecture
+echo "==> clang launcher"
 for arch in arm64 x86_64; do
-    swiftc -O -swift-version 5 -target "$arch-apple-macos14.0" \
-        -o "$out/CorestrapLauncher-$arch" "$here/launcher/main.swift"
+    clang -Os -Wall -Werror -target "$arch-apple-macos14.0" \
+        -o "$out/Corestrap-stub-$arch" "$here/launcher/main.c"
 done
-lipo -create -output "$app/Contents/MacOS/CorestrapLauncher" \
-    "$out/CorestrapLauncher-arm64" "$out/CorestrapLauncher-x86_64"
-rm -f "$out/CorestrapLauncher-arm64" "$out/CorestrapLauncher-x86_64"
+lipo -create -output "$app/Contents/MacOS/Corestrap" \
+    "$out/Corestrap-stub-arm64" "$out/Corestrap-stub-x86_64"
+rm -f "$out/Corestrap-stub-arm64" "$out/Corestrap-stub-x86_64"
 
 # 3. command-line wrapper, Info.plist, icon
-cp "$here/bundle/corestrap" "$app/Contents/MacOS/corestrap"
+cp "$here/bundle/corestrap-cli" "$app/Contents/MacOS/corestrap-cli"
 chmod +x "$app/Contents/MacOS/"*
 sed "s/__VERSION__/$version/g" "$here/bundle/Info.plist" > "$app/Contents/Info.plist"
 plutil -lint "$app/Contents/Info.plist"

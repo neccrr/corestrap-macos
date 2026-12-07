@@ -9,7 +9,7 @@
 	<key>CFBundleName</key>
 	<string>Corestrap</string>
 	<key>CFBundleExecutable</key>
-	<string>CorestrapLauncher</string>
+	<string>Corestrap</string>
 	<key>CFBundleIconFile</key>
 	<string>Corestrap</string>
 	<key>CFBundleIdentifier</key>
