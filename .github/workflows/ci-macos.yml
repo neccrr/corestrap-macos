@@ -113,7 +113,7 @@ jobs:
         log="$HOME/Library/Logs/corestrap"
         open -a "$PWD/macos/out/Corestrap.app" --args --settings
         sleep 8
-        grep -h "Showing settings" "$log"/*.log
+        grep -h "Showing settings\|MacGlass" "$log"/*.log
         snap settings
         pkill -f "Corestrap-arm64" || true
 
