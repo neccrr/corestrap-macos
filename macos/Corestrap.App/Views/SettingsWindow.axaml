@@ -271,6 +271,15 @@
                                 <Button Grid.Column="1" VerticalAlignment="Center" Content="Show in Finder" Command="{Binding OpenFolderCommand}" CommandParameter="roblox" />
                             </Grid>
                         </Border>
+                        <Border Classes="option">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel>
+                                    <TextBlock Classes="title" Text="Keep Corestrap open" />
+                                    <TextBlock Classes="description" Text="Corestrap stays running after Roblox starts and when its windows close, like other Mac apps. Click its Dock icon to open the launch menu, or press Command-Q to quit. Turn off to quit once Roblox has started." />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" OnContent="" OffContent="" IsChecked="{Binding KeepAppOpen}" />
+                            </Grid>
+                        </Border>
                         <Border Classes="option" IsVisible="{Binding IsAppleSilicon}">
                             <Grid ColumnDefinitions="*,Auto">
                                 <StackPanel>

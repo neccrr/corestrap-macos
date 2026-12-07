@@ -30,5 +30,12 @@ namespace Bloxstrap.Models.Persistable
 
         /// <summary>Prefer the Intel build of Roblox (run under Rosetta 2) even on Apple Silicon.</summary>
         public bool ForceIntelRoblox { get; set; } = false;
+
+        /// <summary>
+        /// Keep Corestrap.app running after Roblox starts and after its windows close, like other Mac apps
+        /// (quit with Cmd+Q; clicking the Dock icon shows the launch menu). Off: quit once Roblox has started,
+        /// like upstream's bootstrapper.
+        /// </summary>
+        public bool KeepAppOpen { get; set; } = true;
     }
 }

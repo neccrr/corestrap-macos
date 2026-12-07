@@ -425,6 +425,12 @@ public partial class MacPageViewModel : SettingsPage
 
     public bool IsAppleSilicon => MacOS.IsAppleSilicon;
 
+    public bool KeepAppOpen
+    {
+        get => MacApp.Settings.Prop.KeepAppOpen;
+        set => MacApp.Settings.Prop.KeepAppOpen = value;
+    }
+
     public bool ForceIntelRoblox
     {
         get => MacApp.Settings.Prop.ForceIntelRoblox;
