@@ -83,29 +83,42 @@ jobs:
         pkill -f "Corestrap-arm64 watcher" || true
         # Roblox does not always quit on SIGTERM; the next steps need it gone
         pkill -9 -x RobloxPlayer || true
-        while pgrep -x RobloxPlayer; do sleep 1; done
+        for i in $(seq 1 15); do pgrep -x RobloxPlayer >/dev/null || break; sleep 1; done
+        ps -axo pid,stat,command | grep -i [r]oblox || true
 
     # opened from Finder/Dock: the launch menu must appear instead of Roblox starting
     - name: Smoke test (open app shows launch menu)
+      timeout-minutes: 3
       run: |
         log="$HOME/Library/Logs/corestrap"
+        before=$(pgrep -x RobloxPlayer | sort | tr '\n' ' ' || true)
         open macos/out/Corestrap.app
         sleep 8
         pgrep -fl "Corestrap-arm64"
         grep -h "Showing launch menu" "$log"/*.log
-        if pgrep -x RobloxPlayer; then echo "Roblox started without the menu"; exit 1; fi
+        after=$(pgrep -x RobloxPlayer | sort | tr '\n' ' ' || true)
+        if [ "$before" != "$after" ]; then echo "Roblox started without the menu ([$before] -> [$after])"; exit 1; fi
         screencapture -x "$RUNNER_TEMP/launch-menu.png" || true
         pkill -f "Corestrap-arm64" || true
 
     # a roblox-player:// link (Play on roblox.com) must reach the app through the universal stub and launch Roblox
     - name: Smoke test (open roblox-player link)
+      timeout-minutes: 3
       run: |
         log="$HOME/Library/Logs/corestrap"
+        before=$(pgrep -x RobloxPlayer | sort | tr '\n' ' ' || true)
         open "roblox-player:1+launchmode:app"
-        for i in $(seq 1 60); do pgrep -x RobloxPlayer && break; sleep 1; done
+        for i in $(seq 1 60); do
+            now=$(pgrep -x RobloxPlayer | sort | tr '\n' ' ' || true)
+            grep -q "Received link (roblox-player:1" "$log"/*.log && [ "$now" != "$before" ] && break
+            sleep 1
+        done
         screencapture -x "$RUNNER_TEMP/after-link.png" || true
+        grep -h "AppFlow\|Roblox started\|MacBootstrapper" "$log"/*.log | tail -20 || true
         grep -h "Received link (roblox-player:1" "$log"/*.log
-        pgrep -lx RobloxPlayer
+        after=$(pgrep -x RobloxPlayer | sort | tr '\n' ' ' || true)
+        echo "Roblox processes: before [$before] after [$after]"
+        [ "$before" != "$after" ]
         pkill -f "Corestrap-arm64" || true
         pkill -9 -x RobloxPlayer || true
 
