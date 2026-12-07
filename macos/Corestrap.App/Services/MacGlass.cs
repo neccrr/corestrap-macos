@@ -55,12 +55,13 @@ public static class MacGlass
             }
 
             // full-size content view under a transparent, title-less title bar, so the materials reach the
-            // window's top edge and the traffic lights sit on the glass (Avalonia's extended client area may
-            // leave the title bar's own background in place)
+            // window's top edge and the traffic lights sit on the glass. Done here rather than with Avalonia's
+            // ExtendClientAreaToDecorationsHint, which leaves an opaque title bar strip on macOS 26.
             ulong styleMask = (ulong)ObjC.Send(nsWindow, "styleMask");
             ObjC.SendLong(nsWindow, "setStyleMask:", (long)(styleMask | NSWindowStyleMaskFullSizeContentView));
             ObjC.SendBool(nsWindow, "setTitlebarAppearsTransparent:", true);
             ObjC.SendLong(nsWindow, "setTitleVisibility:", 1); // NSWindowTitleHidden
+            ObjC.SendLong(nsWindow, "setTitlebarSeparatorStyle:", 1); // NSTitlebarSeparatorStyleNone
 
             IntPtr contentView = ObjC.Send(nsWindow, "contentView");
             if (contentView == IntPtr.Zero)

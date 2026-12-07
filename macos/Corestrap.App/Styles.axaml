@@ -120,13 +120,15 @@
 
     <!-- ===================================================================== windows -->
 
-    <!-- macOS body text is 13pt; the title bar is hidden and its traffic lights sit over the content -->
+    <!--
+      macOS body text is 13pt. The title bar is made transparent and title-less natively by MacGlass
+      (full-size content view), so the traffic lights sit over the content; Avalonia's extended client
+      area is not used because on macOS 26 it leaves an opaque title bar strip over the glass.
+    -->
     <Style Selector="Window">
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Background" Value="{DynamicResource MacWindowBackground}" />
         <Setter Property="TransparencyLevelHint" Value="Transparent" />
-        <Setter Property="ExtendClientAreaToDecorationsHint" Value="True" />
-        <Setter Property="ExtendClientAreaTitleBarHeightHint" Value="-1" />
     </Style>
 
     <!-- ===================================================================== controls -->
