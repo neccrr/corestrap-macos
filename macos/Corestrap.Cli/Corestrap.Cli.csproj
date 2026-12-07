@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>corestrap</AssemblyName>
+    <RootNamespace>Corestrap.Cli</RootNamespace>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- self-contained single-file builds for both Mac architectures; build-app.sh merges them with lipo-free per-arch launch -->
+    <RuntimeIdentifiers>osx-arm64;osx-x64</RuntimeIdentifiers>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Corestrap.Core\Corestrap.Core.csproj" />
+  </ItemGroup>
+
+</Project>
