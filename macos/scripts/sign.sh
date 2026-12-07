@@ -6,10 +6,10 @@ set -eu
 app="$1"
 identity="${SIGN_IDENTITY:--}"
 
-# nested code first, then the bundle. The `corestrap` shell wrapper lives in Contents/MacOS too,
+# nested code first, then the bundle. The `corestrap-cli` shell wrapper lives in Contents/MacOS too,
 # so it needs a signature (stored in an xattr) before the main executable is signed.
-codesign --force --timestamp=none --sign "$identity" "$app/Contents/MacOS/corestrap"
-for bin in "$app/Contents/MacOS/corestrap-arm64" "$app/Contents/MacOS/corestrap-x86_64" "$app/Contents/MacOS/CorestrapLauncher"; do
+codesign --force --timestamp=none --sign "$identity" "$app/Contents/MacOS/corestrap-cli"
+for bin in "$app/Contents/MacOS/Corestrap-arm64" "$app/Contents/MacOS/Corestrap-x86_64" "$app/Contents/MacOS/Corestrap"; do
     codesign --force --options runtime --timestamp=none --sign "$identity" \
         --entitlements "$(dirname "$0")/../bundle/engine.entitlements" "$bin"
 done

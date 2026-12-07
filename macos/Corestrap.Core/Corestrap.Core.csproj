@@ -28,6 +28,8 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Corestrap.Cli" />
+    <InternalsVisibleTo Include="Corestrap" />
+    <InternalsVisibleTo Include="Corestrap.App.Tests" />
     <InternalsVisibleTo Include="Corestrap.Core.Tests" />
   </ItemGroup>
 

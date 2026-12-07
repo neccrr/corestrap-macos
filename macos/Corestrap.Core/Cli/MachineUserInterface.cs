@@ -2,7 +2,7 @@ using System;
 using System.Windows;
 using Bloxstrap.UI;
 
-namespace Corestrap.Cli
+namespace Bloxstrap.Cli
 {
     /// <summary>
     /// Line protocol for the Corestrap.app launcher, which shows the progress window:
@@ -11,7 +11,7 @@ namespace Corestrap.Cli
     ///   @message &lt;Error|Warning|Information&gt; &lt;text, newlines escaped as \n&gt;
     /// Everything else on stdout is ignored by the launcher.
     /// </summary>
-    internal sealed class MachineUserInterface : IUserInterface
+    public sealed class MachineUserInterface : IUserInterface
     {
         private static readonly object _gate = new();
 

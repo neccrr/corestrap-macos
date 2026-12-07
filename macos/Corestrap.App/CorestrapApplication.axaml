@@ -1,0 +1,21 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:CorestrapMac"
+             x:Class="CorestrapMac.CorestrapApplication"
+             Name="Corestrap"
+             RequestedThemeVariant="Default">
+    <Application.Styles>
+        <FluentTheme />
+        <StyleInclude Source="avares://Corestrap/Styles.axaml" />
+    </Application.Styles>
+    <Application.Resources>
+        <local:PlainTextConverter x:Key="Plain" />
+    </Application.Resources>
+    <NativeMenu.Menu>
+        <NativeMenu>
+            <NativeMenuItem Header="About Corestrap" Click="OnAboutClicked" />
+            <NativeMenuItemSeparator />
+            <NativeMenuItem Header="Settings…" Gesture="Cmd+OemComma" Click="OnSettingsClicked" />
+        </NativeMenu>
+    </NativeMenu.Menu>
+</Application>
