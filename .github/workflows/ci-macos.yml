@@ -135,6 +135,9 @@ jobs:
         after=$(pgrep -x RobloxPlayer | sort | tr '\n' ' ' || true)
         echo "Roblox processes: before [$before] after [$after]"
         [ "$before" != "$after" ]
+        # KeepAppOpen (default on): Corestrap stays running after Roblox has started
+        sleep 5
+        pgrep -fl "Corestrap-arm64$"
         pkill -f "Corestrap-arm64" || true
         pkill -9 -x RobloxPlayer || true
 
