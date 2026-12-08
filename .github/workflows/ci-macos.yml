@@ -7,7 +7,7 @@ on:
 jobs:
   test:
     name: Unit tests
-    runs-on: macos-latest
+    runs-on: macos-26
     steps:
     - uses: actions/checkout@v6
 
@@ -31,7 +31,7 @@ jobs:
 
   app:
     name: Build Corestrap.app
-    runs-on: macos-latest
+    runs-on: macos-26
     needs: test
     env:
       # `snap <name>`: desktop screenshot, saved for upload and printed (small JPEG, base64) to the log
